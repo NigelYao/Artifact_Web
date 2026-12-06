@@ -89,6 +89,21 @@ def expansion_cards():
         art=ART+'snapfire_mortimer_kisses.png',
         text=kisses,
         textEn='Mortimer spits lava: it can only target an adjacent lane, spitting twice, each time choosing a random target there and dealing 4 damage to it and its allied neighbors. If this lane has a unit with a Cookie marker, one random marked unit is tossed to a random position in that lane. Requires a ready red hero in this lane.')
+    lick = '驱散本路所有友方单位的负面状态（沉默、缴械、眩晕、恐惧翻牌、缠绕、中毒、减攻减甲等），每净化1个单位朗戈回复1点生命，并把友方单位拉向靠近朗戈的空位。每次使用青蛙能量+1（上限5点）。'
+    lick_en = 'Purge every allied unit in this lane of negative effects (silence, disarm, stun, fear-flip, root, poison, negative attack/armor). Heal Largo 1 per unit cleansed, then pull allies toward the empty slots beside him. Grants +1 Frog Energy per use (cap 5).'
+    add('largo', '朗戈', 'Largo', 'Hero', 'Red', attack=2, health=9,
+        signature='frog_toss', aliases='青蛙 蛤蟆 蛙哥 舔一下 吸一下 largo',
+        text=lick, textEn=lick_en,
+        abilities=[dict(key='largo', name='动人之舐', en='Catchy Lick', text=lick, textEn=lick_en, cooldown=2)])
+    add('frog_toss', '蛙力千钧', 'Frogstomp', 'Spell', 'Red', mana=3,
+        signatureOf='largo',
+        art=ART+'largo_frogstomp.png',
+        text='把青蛙丢到对面：在本路敌方单位之间来回弹跳，基础弹跳2次，每次造成1点伤害。每点已积累的青蛙能量增加1次弹跳；使用后消耗全部青蛙能量（能量上限5点）。',
+        textEn='Toss a frog across: it ricochets between enemy units in this lane, dealing 1 damage per bounce — 2 bounces base, plus 1 per stored Frog Energy. Spends all Frog Energy on use (energy caps at 5).')
+    add('amphibian_rhapsody', '两栖狂想曲', 'Amphibian Rhapsody', 'Spell', 'Red', mana=5,
+        art=ART+'largo_amphibian_rhapsody.png', aliases='琴瑟和鸣 朗戈大招 和鸣 狂想曲',
+        text='需要本路有可行动的红色英雄。本回合内你之后打出的每张非物品卡牌触发共鸣：本路友方回复1点生命、敌方受到1点伤害、友方本回合+1攻击；若该卡牌指向朗戈本体，回复与伤害改为2点。生效期间敌方小兵阵亡使青蛙能量+1，敌方英雄阵亡使青蛙能量+2。',
+        textEn='Requires a ready Red hero in this lane. For the rest of the round, each non-item card you play resonates: allies in this lane heal 1, enemies take 1 damage, allies gain +1 attack this round; a card aimed at Largo himself doubles the heal and damage to 2. While it plays, each enemy creep death grants +1 Frog Energy and each enemy hero death +2.')
     barker = '被动 · 黑色嘉年华叫卖：本路有敌方英雄阵亡时，随机获得一张价值不超过3金币的物品卡入手牌。'
     add('ringmaster', '百戏大王', 'Ringmaster', 'Hero', 'Blue', attack=2, health=7,
         signature='wheel_of_wonder', aliases='马戏团长 环master ringmaster',
@@ -107,7 +122,8 @@ def expansion_cards():
         art=ART+'ringmaster_wheel_of_wonder.png',
         text='向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被你的卡牌或技能选中后提前恢复，回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。',
         textEn='Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early if your card or ability targets it, or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.')
-    return cards
+    from localize_cards import localize_cards
+    return localize_cards(cards)
 
 if __name__ == '__main__':
     cards = json.loads((ROOT/'dist/cards.json').read_text(encoding='utf8'))

@@ -4,12 +4,14 @@
 const {Game,clone}=root.ArtifactEngine;
 const I18N=(typeof ArtifactI18n!=='undefined'&&ArtifactI18n)||(typeof require==='function'?(function(){try{return require('./i18n.js')}catch(e){return null}})():null);
 const T=I18N?I18N.T:(z,e)=>z;
-const NM=c=>T(c.name,c.en||''),EN=c=>c.en||c.name;
+const NM=c=>T(c.name,c.en||'',c.nameRu||c.ru),EN=c=>c.en||c.name;
+// Russian interpolation must not depend on the currently selected UI language.
+const RN=c=>c.nameRu||c.ru||c.en||c.name;
 const G=Game.prototype;
 const previousTargets=G.targets;
 G.targets=function(k,p,source=null){
- if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];}
- if(source){if(['tinker','cheating_death','monkey_king','techies'].includes(k))return [{kind:'unit',side:'any'}];if(k==='winter_wyvern')return [{kind:'position',cross:false}];if(k==='snapfire')return [];}
+ if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];if(k==='frog_toss'||k==='amphibian_rhapsody')return [];}
+ if(source){if(['tinker','cheating_death','monkey_king','techies'].includes(k))return [{kind:'unit',side:'any'}];if(k==='winter_wyvern')return [{kind:'position',cross:false}];if(k==='snapfire'||k==='largo')return [];}
  if(!source){if(k==='shop_deed')return [];if(k==='gust')return [{kind:'unit',side:'enemy',hero:true}];if(['arm_the_rebellion','routed'].includes(k))return [];if(k==='astral_imprisonment')return [{kind:'unit',side:'any'}];}
  return previousTargets.call(this,k,p,source);
 };
@@ -28,9 +30,9 @@ G.validateTargets=function(c,p,t,source=null){
  previousValidateTargets.call(this,c,p,t,source);
  if(c.key==='mortimer_kisses'&&!this.validLaneTarget(c.key,p,t[0]))throw Error(T('请选择有有效目标或饼干落点的相邻分路','Choose an adjacent lane with a valid target or Cookie landing slot'));
 };
-G.removeImp=function(id){for(let l=0;l<3;l++)for(let p=0;p<2;p++){const a=this.imps(p,l),i=a.findIndex(v=>v.uid===id);if(i>=0){const [c]=a.splice(i,1);this.emit('destroy',T(this.card(c.k).name+'被摧毁',EN(this.card(c.k))+' is destroyed'));return;}}};
+G.removeImp=function(id){for(let l=0;l<3;l++)for(let p=0;p<2;p++){const a=this.imps(p,l),i=a.findIndex(v=>v.uid===id);if(i>=0){const [c]=a.splice(i,1);this.emit('destroy',T(this.card(c.k).name+'被摧毁',EN(this.card(c.k))+' is destroyed',RN(this.card(c.k))+' уничтожен'));return;}}};
 G.chooseCombat=function(a,b){if(!a||!b||a.owner===b.owner||a.lane!==b.lane)throw Error(T('战斗目标须为同路敌方单位','Combat target must be an enemy in the same lane'));a.target=b.uid;a.arrow=b.pos-a.pos;};
-G.takeControl=function(u,p){const l=u.lane;u.owner=p;this.s.mines=(this.s.mines||[]).filter(m=>m.unit!==u.uid);const occupied=this.all(p,l).filter(v=>v!==u);if(occupied.some(v=>v.pos===u.pos)){let pos=0;while(occupied.some(v=>v.pos===pos))pos++;u.pos=pos;}u.target=null;u.arrow=0;this.emit('control',T(this.card(u.k).name+'改变阵营',EN(this.card(u.k))+' changes allegiance'),{unit:u.uid});};
+G.takeControl=function(u,p){const l=u.lane;u.owner=p;this.s.mines=(this.s.mines||[]).filter(m=>m.unit!==u.uid);const occupied=this.all(p,l).filter(v=>v!==u);if(occupied.some(v=>v.pos===u.pos)){let pos=0;while(occupied.some(v=>v.pos===pos))pos++;u.pos=pos;}u.target=null;u.arrow=0;this.emit('control',T(this.card(u.k).name+'改变阵营',EN(this.card(u.k))+' changes allegiance',RN(this.card(u.k))+' меняет сторону'),{unit:u.uid});};
 // Persisted, seeded path: damage and displacement use exactly the curve displayed by the client.
 G.rollThunder=function(u,destination){
  if(!this.canMove(u))throw Error(T('缠绕或翻牌期间无法滚动','Cannot roll while rooted or flipped'));
@@ -38,14 +40,14 @@ G.rollThunder=function(u,destination){
  const points=[{x:start,y:0},{x:this.random()*(max+.5),y:1},{x:this.random()*(max+.5),y:0},{x:this.random()*(max+.5),y:1},{x:end,y:0}],path=[];
  for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];for(let n=0;n<24;n++){const t=n/24,t2=t*t,t3=t2*t;const coordinate=k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3);path.push({pos:Math.max(0,Math.min(max,coordinate('x'))),row:Math.max(0,Math.min(1,coordinate('y')))});}}
  path.push({pos:end,row:0});
- const event=this.emit('rolling',T(this.card(u.k).name+' · 地雷滚滚',EN(this.card(u.k))+' · Rolling Thunder'),{unit:u.uid,owner:p,lane:l,start,end,columns:max+1,path,hits:[]}),counts=new Map(),touching=new Set();
+ const event=this.emit('rolling',T(this.card(u.k).name+' · 地雷滚滚',EN(this.card(u.k))+' · Rolling Thunder',RN(this.card(u.k))+' · Раскат грома'),{unit:u.uid,owner:p,lane:l,start,end,columns:max+1,path,hits:[]}),counts=new Map(),touching=new Set();
  for(const [step,point] of path.entries())for(const v of this.all(null,l)){
   if(v===u||!this.selectable(v)||this.stats(v).hp<=0)continue;
   const close=Math.hypot(v.pos-point.pos,(v.owner===p?0:1)-point.row)<.52;
   if(!close){touching.delete(v.uid);continue;}if(touching.has(v.uid)||(counts.get(v.uid)||0)>=2)continue;touching.add(v.uid);
   const damage=this.damage(v,1,false,u.uid);if(!damage)continue;counts.set(v.uid,(counts.get(v.uid)||0)+1);
   const from=v.pos,options=[from-1,from+1].filter(pos=>pos>=0&&pos<=max&&!this.at(v.owner,l,pos)&&!(v.owner===p&&pos===end));
-  if(options.length&&this.canMove(v)){v.pos=this.pick(options);this.resetArrow(v);this.emit('displace',T(this.card(v.k).name+'移动一格',EN(this.card(v.k))+' shifts one slot'),{unit:v.uid,fromPos:from,toPos:v.pos,lane:l});}
+  if(options.length&&this.canMove(v)){v.pos=this.pick(options);this.resetArrow(v);this.emit('displace',T(this.card(v.k).name+'移动一格',EN(this.card(v.k))+' shifts one slot',RN(this.card(v.k))+' сдвигается на одну ячейку'),{unit:v.uid,fromPos:from,toPos:v.pos,lane:l});}
   event.hits.push({unit:v.uid,step,fromPos:from,toPos:v.pos,amount:damage});
  }
  this.move(u,l,end);
@@ -53,7 +55,7 @@ G.rollThunder=function(u,destination){
 G.triggerJex=function(p,handId){
  const ready=(this.s.jex||[]).filter(j=>j.owner===p&&j.createdBy!==handId);
  this.s.jex=(this.s.jex||[]).filter(j=>!ready.includes(j));
- for(const j of ready){const target=this.at(1-p,j.lane,j.pos);this.emit('jex',T(j.enhanced?'杰克斯 · 恐吓':'杰克斯 · 作祟',j.enhanced?'Jex · Menace':'Jex · Hijinks'),{owner:p,lane:j.lane,pos:j.pos,enhanced:j.enhanced,target:target?.uid});if(!this.selectable(target))continue;this.damage(target,j.enhanced?3:2);this.buff(target,j.enhanced?{flipped:1}:{disarm:1},'round');}
+ for(const j of ready){const target=this.at(1-p,j.lane,j.pos);this.emit('jex',T(j.enhanced?'杰克斯 · 恐吓':'杰克斯 · 作祟',j.enhanced?'Jex · Menace':'Jex · Hijinks',j.enhanced?'Джекс · Угроза':'Джекс · Проделки'),{owner:p,lane:j.lane,pos:j.pos,enhanced:j.enhanced,target:target?.uid});if(!this.selectable(target))continue;this.damage(target,j.enhanced?3:2);this.buff(target,j.enhanced?{flipped:1}:{disarm:1},'round');}
 };
 G.resolve=function(k,p,t,h){
  const l=this.s.lane,pl=this.s.players[p],op=this.s.players[1-p],a=this.get(t[0]),b=this.get(t[1]);
@@ -66,9 +68,9 @@ G.resolve=function(k,p,t,h){
  case 'dark_willow_terrorize':{const pos=t[0].pos,flower=this.at(p,l,pos);(this.s.jex||=[]).push({uid:this.id(),owner:p,lane:l,pos,enhanced:flower?.k==='dark_willow_bramble',createdBy:h.uid});this.emit('jex-summon',T('杰克斯等待下一张技能牌','Jex awaits the next allied spell'),{owner:p,lane:l,pos,enhanced:flower?.k==='dark_willow_bramble'});break;}
  case 'monkey_king_command':{for(const pos of this.positionTargets(p,l,{free:true}))this.spawn('monkey_soldier',p,l,pos);break;}
  case 'tree_dance':{const from=a.pos;this.move(a,l,t[1].pos);this.spawn('monkey_soldier',p,l,from);break;}
- case 'proximity_mines':{if(this.mineOn(a))throw Error(T('该单位已埋设感应地雷','That unit already carries a Proximity Mine'));(this.s.mines||=[]).push({uid:this.id(),owner:p,unit:a.uid,lane:a.lane,pos:a.pos});this.emit('mine-summon',T(this.card(a.k).name+'下方埋设了感应地雷','A Proximity Mine is planted beneath '+EN(this.card(a.k))),{owner:p,lane:a.lane,pos:a.pos,unit:a.uid,secret:p});break;}
- case 'reactive_tazer':{const ally=this.pick(allies());if(ally){this.buff(ally,{disarm:1},'round');this.emit('buff',T(this.card(ally.k).name+'被活性电击缴械',EN(this.card(ally.k))+' is disarmed by Reactive Tazer'),{unit:ally.uid,owner:p});}
-  for(const e of this.shuffle(enemies()).slice(0,2)){this.buff(e,{disarm:1},'round');this.emit('buff',T(this.card(e.k).name+'被活性电击缴械',EN(this.card(e.k))+' is disarmed by Reactive Tazer'),{unit:e.uid,owner:p});}
+ case 'proximity_mines':{if(this.mineOn(a))throw Error(T('该单位已埋设感应地雷','That unit already carries a Proximity Mine'));(this.s.mines||=[]).push({uid:this.id(),owner:p,unit:a.uid,lane:a.lane,pos:a.pos});this.emit('mine-summon',T(this.card(a.k).name+'下方埋设了感应地雷','A Proximity Mine is planted beneath '+EN(this.card(a.k)),'Мина установлена под '+RN(this.card(a.k))),{owner:p,lane:a.lane,pos:a.pos,unit:a.uid,secret:p});break;}
+ case 'reactive_tazer':{const ally=this.pick(allies());if(ally){this.buff(ally,{disarm:1},'round');this.emit('buff',T(this.card(ally.k).name+'被活性电击缴械',EN(this.card(ally.k))+' is disarmed by Reactive Tazer',RN(this.card(ally.k))+' обезоружен Реактивным электрошокером'),{unit:ally.uid,owner:p});}
+  for(const e of this.shuffle(enemies()).slice(0,2)){this.buff(e,{disarm:1},'round');this.emit('buff',T(this.card(e.k).name+'被活性电击缴械',EN(this.card(e.k))+' is disarmed by Reactive Tazer',RN(this.card(e.k))+' обезоружен Реактивным электрошокером'),{unit:e.uid,owner:p});}
   const m=ally&&this.mineOn(ally);if(m&&m.owner===p)this.detonate(m,'tazer');break;}
  case 'escape_act':{if(this.flag(a,'boxed'))throw Error(T('该单位已经装箱','That unit is already boxed'));this.buff(a,{flipped:1,boxed:1},'round');a.target=null;this.emit('escape-act',T(this.card(a.k).name+'被装进奇迹魔箱',EN(this.card(a.k))+' is packed into the wonder box'),{unit:a.uid,owner:p,lane:l});break;}
  case 'tame_the_beasts':{this.damage(a,1,false);(this.s.whips||=[]).push({uid:this.id(),owner:p,target:a.uid,lane:a.lane,castRound:this.s.round,expireRound:this.s.round+2});this.emit('whip',T('皮鞭标记了'+this.card(a.k).name,'The whip marks '+EN(this.card(a.k))),{owner:p,lane:l,unit:a.uid});break;}
@@ -93,10 +95,10 @@ G.resolve=function(k,p,t,h){
   // Feed a cookie: chip the ally, hop it forward, stun what it now faces, mark it.
   this.damage(a,2,true);
   const dest=a.pos+1;
-  if(!this.at(p,l,dest)&&this.canMove(a)){const from=a.pos;a.pos=dest;a.target=null;this.resetArrow(a);this.emit('displace',T(this.card(a.k).name+'向前猛冲一格',EN(this.card(a.k))+' hops one slot forward'),{unit:a.uid,fromPos:from,toPos:dest,lane:l});}
+  if(!this.at(p,l,dest)&&this.canMove(a)){const from=a.pos;a.pos=dest;a.target=null;this.resetArrow(a);this.emit('displace',T(this.card(a.k).name+'向前猛冲一格',EN(this.card(a.k))+' hops one slot forward',RN(this.card(a.k))+' прыгает на одну ячейку вперёд'),{unit:a.uid,fromPos:from,toPos:dest,lane:l});}
   const facing=this.target(a);
-  if(facing&&this.selectable(facing)){this.buff(facing,{stun:1},'round');this.emit('buff',T(this.card(facing.k).name+'被饼干撞击晕眩',EN(this.card(facing.k))+' is stunned by the cookie'),{unit:facing.uid,owner:p});}
-  this.buff(a,{cookie:1},'round');this.emit('cookie',T(this.card(a.k).name+'获得饼干标记',EN(this.card(a.k))+' gains a Cookie marker'),{unit:a.uid,owner:p,lane:l,pos:a.pos,fromPos:dest===a.pos?dest-1:a.pos,toPos:a.pos,target:facing?.uid||null});
+  if(facing&&this.selectable(facing)){this.buff(facing,{stun:1},'round');this.emit('buff',T(this.card(facing.k).name+'被饼干撞击晕眩',EN(this.card(facing.k))+' is stunned by the cookie',RN(this.card(facing.k))+' оглушён печеньем'),{unit:facing.uid,owner:p});}
+  this.buff(a,{cookie:1},'round');this.emit('cookie',T(this.card(a.k).name+'获得饼干标记',EN(this.card(a.k))+' gains a Cookie marker',RN(this.card(a.k))+' получает метку печенья'),{unit:a.uid,owner:p,lane:l,pos:a.pos,fromPos:dest===a.pos?dest-1:a.pos,toPos:a.pos,target:facing?.uid||null});
   break;}
  case 'mortimer_kisses':{
   const tl=t[0];
@@ -107,7 +109,32 @@ G.resolve=function(k,p,t,h){
    this.sweep();}
   const marked=this.all(p,l).filter(v=>this.flag(v,'cookie'));
   const carrier=this.pick(marked.filter(v=>this.canMove(v)));
-  if(carrier){const spots=this.positionTargets(p,tl,{free:true});const dest=this.pick(spots);if(dest!==null&&dest!==undefined){carrier.mods=carrier.mods.filter(m=>!m.cookie);this.move(carrier,tl,dest);this.emit('cookie-toss',T(this.card(carrier.k).name+'被饼干吐向'+(['上路','中路','下路'][tl]),EN(this.card(carrier.k))+' is tossed by cookie to '+(['Top Lane','Middle Lane','Bottom Lane'][tl])),{unit:carrier.uid,owner:p,fromLane:l,toLane:tl,pos:dest});}}
+  if(carrier){const spots=this.positionTargets(p,tl,{free:true});const dest=this.pick(spots);if(dest!==null&&dest!==undefined){carrier.mods=carrier.mods.filter(m=>!m.cookie);this.move(carrier,tl,dest);this.emit('cookie-toss',T(this.card(carrier.k).name+'被饼干吐向'+(['上路','中路','下路'][tl]),EN(this.card(carrier.k))+' is tossed by cookie to '+(['Top Lane','Middle Lane','Bottom Lane'][tl]),RN(this.card(carrier.k))+' брошен печеньем на линию: '+(['Верхняя','Средняя','Нижняя'][tl])),{unit:carrier.uid,owner:p,fromLane:l,toLane:tl,pos:dest});}}
+  break;}
+ case 'frog_toss':{
+  // Frogstomp: the frog ricochets between enemy units in this lane, 1 damage per bounce.
+  // Base 2 bounces; each stored Frog Energy adds one bounce and the stockpile is spent (cap 5).
+  const frog=this.s.units.find(v=>v.k==='largo'&&v.owner===p);
+  const energy=Math.min(5,frog?.frog||0),hits=[];
+  let pool=enemies().filter(v=>this.selectable(v)).sort((a,b)=>a.pos-b.pos);
+  if(!pool.length)throw Error(T('本路没有可供青蛙弹跳的敌方单位','No enemy units in this lane for the frog to bounce between'));
+  if(frog)frog.frog=0;
+  for(let i=0;i<2+energy;i++){
+   const live=pool.filter(v=>v.alive&&this.selectable(v));
+   pool=live.length?live:enemies().filter(v=>this.selectable(v)).sort((a,b)=>a.pos-b.pos);
+   if(!pool.length)break;
+   const v=pool[i%pool.length];
+   this.damage(v,1,false,frog?.uid||null);hits.push(v.uid);this.sweep();
+  }
+  this.emit('frog-bounce',T('蛙力千钧 · 弹跳 '+hits.length+' 次','Frogstomp · '+hits.length+' bounces','Лягушачий топот · прыжков: '+hits.length),{owner:p,lane:l,hits});
+  break;}
+ case 'amphibian_rhapsody':{
+  // Harmonic Duet: for the rest of the round every non-item card the owner plays
+  // resonates (see the afterCard hook), and enemy deaths bank Frog Energy (sweep hook).
+  const frog=this.s.units.find(v=>v.k==='largo'&&v.owner===p);
+  this.s.harmony={owner:p,round:this.s.round};
+  if(frog&&frog.alive&&frog.lane===l)this.buff(frog,{harmony:1},'round');
+  this.emit('harmony',T('两栖狂想曲 · 本回合打出的其他技能卡牌触发共鸣','Harmonic Duet · other cards played this round resonate'),{owner:p,lane:l,unit:frog?.uid});
   break;}
  case 'and_one_for_me':{const i=this.pick(Object.values(a.items));if(!i)throw Error(T('目标英雄没有装备','Target hero has no equipment'));pl.hand.push({uid:this.id(),k:i.k,lock:0});break;}
  case 'act_of_defiance':buff(a,{silence:1},'round');break;
@@ -246,10 +273,10 @@ G.canActivate=function(p,uid,k){
  if(!u)return T('找不到技能来源','Ability source not found');
  if(u.hero!==undefined&&(u.owner!==p||u.lane!==l||!this.enabled(u)))return T('该单位当前无法使用技能','This unit cannot use abilities right now');
  const a=this.abilities(u).find(a=>a.k===k);if(!a)return T('这是自动生效的被动技能','This passive ability triggers automatically');
- if(a.remaining>0)return T('冷却剩余 '+a.remaining+' 回合','Cooldown: '+a.remaining+' rounds remaining');
+ if(a.remaining>0)return T('冷却剩余 '+a.remaining+' 回合','Cooldown: '+a.remaining+' rounds remaining','Перезарядка: осталось '+a.remaining+' раундов');
  if(['blink_dagger','winter_wyvern','meepo','phase_boots'].includes(k)&&!this.canMove(u))return T('缠绕期间无法移动','Cannot move while rooted');
  if(k==='dark_willow'&&this.flag(u,'shadowRealm'))return T('已经处于暗影之境','Already in Shadow Realm');
- if(k==='monkey_king'&&(u.charges||0)<3)return T('棒击蓄势需要 3 点能量（当前 '+(u.charges||0)+' 点）','Primed Strike needs 3 energy (currently '+(u.charges||0)+')');
+ if(k==='monkey_king'&&(u.charges||0)<3)return T('棒击蓄势需要 3 点能量（当前 '+(u.charges||0)+' 点）','Primed Strike needs 3 energy (currently '+(u.charges||0)+')','Для Подготовленного удара нужно 3 энергии (сейчас '+(u.charges||0)+')');
  if(k==='snapfire'&&!this.selectable(this.target(u)))return T('正对方向没有可攻击的敌人','No enemy to shred straight ahead');
  if(['pugna','demagicking_maul'].includes(k)&&!this.imps(1-p,l).length)return T('敌方没有强化','The enemy has no improvements');
  if(k==='demagicking_maul'&&this.target(u))return T('英雄被阻挡，无法使用','Hero is blocked and cannot use it');
@@ -265,11 +292,11 @@ G.activate=function(p,uid,k,t=[]){const backup=clone(this.s);try{
  if(k==='dark_willow'&&this.flag(u,'shadowRealm'))throw Error(T('已经处于暗影之境','Already in Shadow Realm'));
  if(k==='monkey_king'&&(u.charges||0)<3)throw Error(T('棒击蓄势需要 3 点能量','Primed Strike needs 3 energy'));
  this.validateTargets({key:k},p,t,u);const a=this.get(t[0]),b=this.get(t[1]),it=Object.values(u.items||{}).find(i=>i.k===k);
- this.emit('ability',NM(this.card(u.k))+' · '+T(ability.name,(root.ArtifactHeroSkills?.all?.[u.k]||[]).find(a=>a.name===ability.name)?.en||''),{unit:uid,card:this.card(k)?k:u.k,skill:k});
+ this.emit('ability',NM(this.card(u.k))+' · '+T(ability.name,(root.ArtifactHeroSkills?.all?.[u.k]||[]).find(a=>a.name===ability.name)?.en||'',(root.ArtifactHeroSkills?.all?.[u.k]||[]).find(a=>a.name===ability.name)?.nameRu),{unit:uid,card:this.card(k)?k:u.k,skill:k});
  switch(k){
- case 'pangolier':{let shield=0;for(const v of this.neighbors(u,true))if(this.damage(v,2,false,u.uid)>0)shield+=v.hero?2:1;if(shield)this.buff(u,{shield},'round');this.emit('shield-crash',T('甲盾冲击 · 护盾 '+shield,'Shield Crash · Shield '+shield),{unit:u.uid,owner:p,lane:l,shield});break;}
- case 'monkey_king':{u.charges-=3;this.damage(a,4,false,u.uid);this.s.players[p].monkeyBonus=(this.s.players[p].monkeyBonus||0)+1;this.emit('buff',T('此后召唤的猴子猴孙攻击永久 +1（当前 +'+this.s.players[p].monkeyBonus+'）','Monkey Soldiers summoned later gain +1 attack permanently (now +'+this.s.players[p].monkeyBonus+')'),{unit:u.uid});break;}
- case 'techies':{const d=Math.ceil(this.stats(u).hp/2);this.damage(a,d,true,u.uid);const n=Math.min(d,this.stats(u).hp-1);if(n>0){u.damage+=n;this.emit('damage',T(this.card(u.k).name+'受到 '+n+' 点伤害',EN(this.card(u.k))+' takes '+n+' damage'),{unit:u.uid,amount:n,source:u.uid});}break;}
+ case 'pangolier':{let shield=0;for(const v of this.neighbors(u,true))if(this.damage(v,2,false,u.uid)>0)shield+=v.hero?2:1;if(shield)this.buff(u,{shield},'round');this.emit('shield-crash',T('甲盾冲击 · 护盾 '+shield,'Shield Crash · Shield '+shield,'Удар щитом · Щит '+shield),{unit:u.uid,owner:p,lane:l,shield});break;}
+ case 'monkey_king':{u.charges-=3;this.damage(a,4,false,u.uid);this.s.players[p].monkeyBonus=(this.s.players[p].monkeyBonus||0)+1;this.emit('buff',T('此后召唤的猴子猴孙攻击永久 +1（当前 +'+this.s.players[p].monkeyBonus+'）','Monkey Soldiers summoned later gain +1 attack permanently (now +'+this.s.players[p].monkeyBonus+')','Следующие солдаты-обезьяны навсегда получают +1 к атаке (теперь +'+this.s.players[p].monkeyBonus+')'),{unit:u.uid});break;}
+ case 'techies':{const d=Math.ceil(this.stats(u).hp/2);this.damage(a,d,true,u.uid);const n=Math.min(d,this.stats(u).hp-1);if(n>0){u.damage+=n;this.emit('damage',T(this.card(u.k).name+'受到 '+n+' 点伤害',EN(this.card(u.k))+' takes '+n+' damage',RN(this.card(u.k))+' получает '+n+' урона'),{unit:u.uid,amount:n,source:u.uid});}break;}
  case 'snapfire':{
   // Lil' Shredder: 3 rapid piercing hits; upgraded after round 5 to hit up to 3 opposing neighbors.
   const upgraded=this.s.round>=5;
@@ -278,9 +305,26 @@ G.activate=function(p,uid,k,t=[]){const backup=clone(this.s);try{
   if(!upgraded)foes=facing?[facing]:[];
   foes=foes.filter(v=>this.selectable(v)).slice(0,3);
   if(!foes.length)throw Error(T('正对方向没有可攻击的敌人','No enemy to shred straight ahead'));
-  this.emit('shredder',T('快速攻击连续射击 '+foes.length+' 个目标',"Lil' Shredder fires at "+foes.length+' target'+(foes.length>1?'s':'')),{unit:u.uid,owner:p,lane:l,targets:foes.map(v=>v.uid),hits:3,upgraded});
+  this.emit('shredder',T('快速攻击连续射击 '+foes.length+' 个目标',"Lil' Shredder fires at "+foes.length+' target'+(foes.length>1?'s':''),'Маленький обстрел · целей: '+foes.length),{unit:u.uid,owner:p,lane:l,targets:foes.map(v=>v.uid),hits:3,upgraded});
   for(const v of foes)for(let i=0;i<3;i++){if(!v.alive)break;this.damage(v,1,true,u.uid);}
   this.sweep();break;}
+ case 'largo':{
+  // Catchy Lick: strong-dispel every allied unit in the lane (including feared flips,
+  // which ordinary purges keep), heal Largo 1 per unit cleansed, drag allies toward
+  // the empty slots beside him, and bank +1 Frog Energy (cap 5) for Frogstomp.
+  const NEGATIVE=m=>m.root||m.stun||m.silence||m.disarm||m.poison||m.unprepared||m.flipped||m.attack<0||m.armor<0;
+  const cleansed=[];
+  for(const v of this.all(p,l)){const before=v.mods.length;v.mods=v.mods.filter(m=>!NEGATIVE(m));if(v.mods.length<before)cleansed.push(v.uid);}
+  const pulls=[];
+  for(const v of this.all(p,l).filter(x=>x!==u).sort((a,b)=>Math.abs(a.pos-u.pos)-Math.abs(b.pos-u.pos))){
+   const step=Math.sign(u.pos-v.pos);
+   if(step&&this.canMove(v)){const from=v.pos;while(Math.abs(v.pos-u.pos)>1&&!this.at(p,l,v.pos+step))v.pos+=step;
+    if(v.pos!==from){this.resetArrow(v);pulls.push({unit:v.uid,fromPos:from,toPos:v.pos});}}
+  }
+  if(cleansed.length)this.heal(u,cleansed.length);
+  u.frog=Math.min(5,(u.frog||0)+1);
+  this.emit('lick',T('动人之舐 · 净化 '+cleansed.length+' 个单位 · 青蛙能量 '+u.frog,'Catchy Lick · cleansed '+cleansed.length+' unit(s) · Frog Energy '+u.frog,'Цепкий язык · очищено бойцов: '+cleansed.length+' · Энергия лягушки '+u.frog),{unit:u.uid,owner:p,lane:l,cleansed,pulls,energy:u.frog});
+  break;}
  case 'dark_willow':this.buff(u,{shadowRealm:1,shadowBonus:1},'death');break;
  case 'abaddon':this.heal(u,999);this.buff(u,{immune:1},'round');break;
  case 'beastmaster':this.spawn('loyal_beast',p,l);break;
@@ -347,6 +391,33 @@ G.bestAction=function(p){if(this.s.phase!=='action'||this.s.turn!==p)return null
 G.aiStep=function(p=1){const a=this.bestAction(p);if(!a)this.pass(p);else if(a.kind==='play')this.play(p,a.id,a.t);else this.activate(p,a.id,a.k,a.t);return a;};
 G.aiShop=function(p=1){let n=0;while(n++<12){const pl=this.s.players[p],s=pl.shop;const opts=['deck','secret','consumable'].filter(slot=>s[slot]&&!(slot==='secret'&&s.secretBought)&&!(slot==='consumable'&&s.consumed)).map(slot=>({slot,c:this.card(s[slot]),price:slot==='secret'&&pl.freeShop?0:this.card(s[slot]).gold})).filter(v=>v.price<=pl.gold);const useful=opts.filter(o=>o.c.itemType!=='Consumable'||o.c.key==='healing_salve');if(!useful.length)break;useful.sort((a,b)=>b.c.gold-a.c.gold);try{this.buy(p,useful[0].slot);}catch{break;}}};
 G.aiDeploy=function(p=1){for(const u of this.ready(p)){const scores=[0,1,2].map(l=>{const own=this.all(p,l),enemy=this.all(1-p,l);let score=enemy.reduce((n,v)=>n+this.stats(v).attack,0)-own.reduce((n,v)=>n+this.stats(v).attack,0);if(!own.some(v=>v.hero&&this.card(v.k).color===this.card(u.k).color))score+=4;score+=(40-this.s.lanes[l].towers[p].hp)*.1;return {l,score};}).sort((a,b)=>b.score-a.score);this.deploy(u.uid,scores[0].l);}};
+// Largo's Harmonic Duet: while active this round, each non-item card the owner plays
+// resonates — allies in the lane heal 1, enemies take 1 damage, allies gain +1 attack
+// this round; a card aimed at Largo himself doubles to 2 heal / 2 damage.
+const prevAfterCard=G.afterCard;
+G.afterCard=function(p,c,handId,t){
+ prevAfterCard.call(this,p,c,handId,t);
+ const hz=this.s.harmony;
+ if(!hz||hz.owner!==p||hz.round!==this.s.round||c.key==='amphibian_rhapsody'||c.type==='Item')return;
+ const l=this.s.lane,onLargo=(t||[]).some(v=>{const u=this.get(v);return u&&u.owner===p&&u.k==='largo';});
+ const heal=onLargo?2:1,dmg=onLargo?2:1;
+ for(const v of this.all(p,l))this.heal(v,heal);
+ for(const v of this.all(1-p,l))this.damage(v,dmg,false,null);
+ for(const v of this.all(p,l))this.buff(v,{attack:1},'round');
+ this.emit('harmony-echo',T('两栖狂想曲共鸣：友方回复 '+heal+'、本回合攻击 +1，敌方受到 '+dmg+' 点伤害','Harmonic Duet echoes: allies heal '+heal+' and gain +1 attack this round, enemies take '+dmg+' damage','Эхо дуэта: союзники восстанавливают '+heal+' здоровья и получают +1 к атаке в этом раунде; враги получают '+dmg+' урона'),{owner:p,lane:l,card:c.key,onLargo});
+};
+// While the duet plays, enemy deaths are harvested into Frog Energy (creep +1, hero +2, cap 5).
+const prevSweep=G.sweep;
+G.sweep=function(){
+ const hz=this.s&&this.s.harmony,watched=hz&&hz.round===this.s.round?this.all(1-hz.owner):null;
+ prevSweep.call(this);
+ if(!watched)return;
+ let gain=0;for(const u of watched)if(!u.alive)gain+=u.hero?2:1;
+ const frog=gain&&this.s.units.find(v=>v.k==='largo'&&v.owner===hz.owner);
+ if(!frog)return;
+ frog.frog=Math.min(5,(frog.frog||0)+gain);
+ this.emit('frog-energy',T('两栖狂想曲收割 · 青蛙能量 +'+gain,'Harmonic harvest · Frog Energy +'+gain,'Гармонический сбор · Энергия лягушки +'+gain),{owner:hz.owner,lane:this.s.lane,amount:gain,total:frog.frog});
+};
 // Current Classic changes, plus aura properties that were absent from older data archives.
 const baseStats=G.itemStats;G.itemStats=function(k){if(k==='shield_of_aquila')return {armor:2};if(k==='assassins_veil')return {health:4};return baseStats.call(this,k);};
 const oldStats=G.stats;G.stats=function(u){const r=oldStats.call(this,u);if(u.alive)for(const v of this.neighbors(u))if(this.equipment(v,'shield_of_aquila'))r.armor+=3;return r;};
