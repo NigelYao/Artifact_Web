@@ -17,6 +17,7 @@ function mountAdmin(app,{store,liveRooms,token,clock=Date.now}){
  const touch=(identity,page)=>presence.set(identity,{seen:clock(),page:pages.has(page)?page:(presence.get(identity)?.page||'lobby')});
  app.post('/api/online/presence',(req,res)=>{if(!store.authenticate(req.body?.token))return res.status(401).json({error:'恢复凭证无效'});if(req.body.page!==undefined&&!pages.has(req.body.page))return res.status(400).json({error:'无效页面类别'});touch(req.body.token,req.body.page);res.status(204).end();});
  app.use('/_admin',(req,res,next)=>{res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'});next();});
+ app.get(['/_admin/i18n.js','/_admin/:token/i18n.js'],(req,res)=>res.sendFile(path.join(__dirname,'..','dist','i18n.js')));
  const authorize=(req,res,next)=>{if(!safeEqual(req.params.token,token))return res.status(404).end();next();};
  app.get('/_admin/:token',authorize,(req,res)=>{res.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");res.sendFile(path.join(__dirname,'admin.html'));});
  app.get('/_admin/:token/data',authorize,(req,res)=>{

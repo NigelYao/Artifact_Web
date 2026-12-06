@@ -5,11 +5,12 @@ const T=I18N?I18N.T:(z,e)=>z,pick=I18N?I18N.pick:(o,b)=>o?o[b]:'',cardName=I18N?
 const L=I18N?I18N.localize:v=>v;
 
 const key='artifact.online.identity',roomKey='artifact.online.room';
+const basePath=(typeof location!=='undefined'&&location.pathname?.startsWith('/artifact'))?'/artifact':'';
 let token=localStorage.getItem(key),sessionPromise,room,snapshot,status='offline',code='',reconnectTimer,stopped=false,spectating=false;
 const listeners=new Set(),errors=new Set(),statuses=new Set(),pending=new Map();
 function setStatus(s){status=s;statuses.forEach(fn=>fn(s));}
 function report(e){errors.forEach(fn=>fn(e.message||String(e)));}
-async function api(path,body){const r=await fetch('/api/online/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data;try{data=await r.json();}catch{throw Error(T('联机服务未启动，请使用 Node.js 服务访问。','Online service is not running — use the Node.js server.'));}if(!r.ok)throw Error(data.message||data.error||T('请求失败','Request failed'));return data;}
+async function api(path,body){const r=await fetch(basePath+'/api/online/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data;try{data=await r.json();}catch{throw Error(T('联机服务未启动，请使用 Node.js 服务访问。','Online service is not running — use the Node.js server.'));}if(!r.ok)throw Error(data.message||data.error||T('请求失败','Request failed'));return data;}
 async function session(){if(!sessionPromise)sessionPromise=api('session',{token}).then(s=>{token=s.token;localStorage.setItem(key,token);return s;}).finally(()=>{sessionPromise=null;});return sessionPromise;}
 function rejectPending(message){for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error(message));}pending.clear();}
 function release(){const old=room;room=null;old?.leave();}
@@ -20,7 +21,7 @@ async function connect(requestedCode,options={}){
  stopped=false;clearTimeout(reconnectTimer);release();rejectPending(T('连接已更换，请确认操作结果。','Connection changed — please confirm the result.'));snapshot=null;setStatus('connecting');
  try{
   await session();if(!window.Colyseus)throw Error(T('联机通信组件加载失败，请使用 Node.js 服务访问。','Online transport failed to load — use the Node.js server.'));
-  const client=new Colyseus.Client(location.origin.replace(/^http/,'ws')),active=await client.joinOrCreate('battle',{code,token,spectate:spectating});
+  const client=new Colyseus.Client(location.origin.replace(/^http/,'ws')+basePath),active=await client.joinOrCreate('battle',{code,token,spectate:spectating});
   if(stopped){active.leave();throw Error(T('已取消连接','Connection cancelled'));}room=active;if(!spectating)localStorage.setItem(roomKey,code);
   return await new Promise((resolve,reject)=>{
    let first=true;const timeout=setTimeout(()=>{if(first){first=false;release();reject(Error(T('等待房间状态超时，请重试。','Timed out waiting for room state — please retry.')));}},15000);
