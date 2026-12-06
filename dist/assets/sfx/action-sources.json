@@ -713,6 +713,30 @@
    "title": "File:Snapfire Mortimer Kisses 1.mp3",
    "url": "https://static.wikia.nocookie.net/dota2_gamepedia/images/e/ea/Snapfire_Mortimer_Kisses_1.mp3/revision/latest?cb=20191215162234"
   },
+  "cards-ringmaster_escape_act": {
+   "bytes": 141086,
+   "local": "action/ringmaster_escape_act.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "bddc7e0c0992dc33d50d7c8915a5ba443c4449ce103193c6c0a40b33391de2e0",
+   "title": "File:Ringmaster Escape Act.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Ringmaster_Escape_Act.mp3"
+  },
+  "cards-ringmaster_tame_the_beasts": {
+   "bytes": 72155,
+   "local": "action/ringmaster_tame_the_beasts_1.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "06f26f6f9ef0e4e8f856efb0a6d3f6d960e7dd41501ceccb99affb575c5064fb",
+   "title": "File:Ringmaster Tame the Beasts 1.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Ringmaster_Tame_the_Beasts_1.mp3"
+  },
+  "cards-ringmaster_wheel_of_wonder": {
+   "bytes": 233465,
+   "local": "action/ringmaster_wheel_of_wonder_1.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "14a4dd0fde45daa4e8c5513f8862943aab22bba01f072ce04214dc9e2dffe54c",
+   "title": "File:Ringmaster Wheel of Wonder 1.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Ringmaster_Wheel_of_Wonder_1.mp3"
+  },
   "cards-snapfire_cookie": {
    "bytes": 41377,
    "local": "action/snapfire_firesnap_cookie_1.mp3",
@@ -744,6 +768,14 @@
    "sha256": "dbbb34260c92f7c74cd4ecc43194c3bf05024c39ef02341b0edc78652fb9d9ba",
    "title": "File:Techies Pinpoint Detonate.mp3",
    "url": "https://static.wikia.nocookie.net/dota2_gamepedia/images/e/ed/Techies_Pinpoint_Detonate.mp3/revision/latest?cb=20191216024806"
+  },
+  "souvenir": {
+   "bytes": 20591,
+   "local": "action/ringmaster_souvenier_slot.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "3d57cea186a4ff11a54f18e8bf7bacb9b81201e7b9942fbb60e772b5de1dd76b",
+   "title": "File:Ringmaster Souvenier Slot.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Ringmaster_Souvenier_Slot.mp3"
   },
   "voice-ability-largo": {
    "bytes": 35160,
@@ -793,6 +825,30 @@
    "title": "File:Vo snapfire snapfire ability2 01.mp3",
    "url": "https://static.wikia.nocookie.net/dota2_gamepedia/images/d/d5/Vo_snapfire_snapfire_ability2_01.mp3/revision/latest?cb=20191202221954"
   },
+  "voice-cards-ringmaster_escape_act": {
+   "bytes": 62704,
+   "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "fa0fcf0beb366ee2114533695f1194593e662770baa605319f1520baecdeb1fe",
+   "title": "File:Vo ringmaster ringmaster cast 01.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Vo_ringmaster_ringmaster_cast_01.mp3"
+  },
+  "voice-cards-ringmaster_tame_the_beasts": {
+   "bytes": 62704,
+   "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "fa0fcf0beb366ee2114533695f1194593e662770baa605319f1520baecdeb1fe",
+   "title": "File:Vo ringmaster ringmaster cast 01.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Vo_ringmaster_ringmaster_cast_01.mp3"
+  },
+  "voice-cards-ringmaster_wheel_of_wonder": {
+   "bytes": 62704,
+   "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "fa0fcf0beb366ee2114533695f1194593e662770baa605319f1520baecdeb1fe",
+   "title": "File:Vo ringmaster ringmaster cast 01.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Vo_ringmaster_ringmaster_cast_01.mp3"
+  },
   "voice-cards-snapfire_cookie": {
    "bytes": 23861,
    "local": "action/vo_snapfire_snapfire_ability1_01.mp3",
@@ -825,6 +881,14 @@
    "title": "File:Vo_largo_largo_spawn_03.mp3",
    "url": "https://web.archive.org/web/2id_/https://liquipedia.net/commons/images/e/e6/Vo_largo_largo_spawn_03.mp3"
   },
+  "voice-hero-ringmaster": {
+   "bytes": 36203,
+   "local": "action/vo_ringmaster_ringmaster_spawn_01_02.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "a0c98ae6ce717788999daf115491b4041518993550bad73032707af5d633b6c2",
+   "title": "File:Vo ringmaster ringmaster spawn 01 02.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Vo_ringmaster_ringmaster_spawn_01_02.mp3"
+  },
   "voice-hero-snapfire": {
    "bytes": 20404,
    "local": "action/vo_snapfire_snapfire_spawn_01.mp3",
@@ -848,6 +912,14 @@
    "sha256": "0b6c19c24b7c7afb96d795804027eba6e5bf7e893b52f055a02acf86d828a330",
    "title": "File:Vo techies tech mineblowsup 01.mp3",
    "url": "https://static.wikia.nocookie.net/dota2_gamepedia/images/5/51/Vo_techies_tech_mineblowsup_01.mp3/revision/latest?cb=20201020203933"
+  },
+  "wheel": {
+   "bytes": 148893,
+   "local": "action/ringmaster_wheel_of_wonder_2.mp3",
+   "note": "liquipedia commons; Valve voice/sfx asset",
+   "sha256": "50840e4e46bcec4a2c77057184dfd3a8e249c58cdff58cf1dc3a4243d7165d7f",
+   "title": "File:Ringmaster Wheel of Wonder 2.mp3",
+   "url": "https://liquipedia.net/commons/wiki/Special:FilePath/Ringmaster_Wheel_of_Wonder_2.mp3"
   }
  },
  "heroes": {

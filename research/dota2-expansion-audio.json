@@ -361,5 +361,55 @@
     "bytes": 64618
    }
   ]
+ },
+ "ringmaster": {
+  "imported": [
+   {
+    "ident": "cards-ringmaster_escape_act",
+    "local": "action/ringmaster_escape_act.mp3",
+    "bytes": 141086
+   },
+   {
+    "ident": "cards-ringmaster_tame_the_beasts",
+    "local": "action/ringmaster_tame_the_beasts_1.mp3",
+    "bytes": 72155
+   },
+   {
+    "ident": "cards-ringmaster_wheel_of_wonder",
+    "local": "action/ringmaster_wheel_of_wonder_1.mp3",
+    "bytes": 233465
+   },
+   {
+    "ident": "souvenir",
+    "local": "action/ringmaster_souvenier_slot.mp3",
+    "bytes": 20591
+   },
+   {
+    "ident": "voice-cards-ringmaster_escape_act",
+    "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+    "bytes": 62704
+   },
+   {
+    "ident": "voice-cards-ringmaster_tame_the_beasts",
+    "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+    "bytes": 62704
+   },
+   {
+    "ident": "voice-cards-ringmaster_wheel_of_wonder",
+    "local": "action/vo_ringmaster_ringmaster_cast_01.mp3",
+    "bytes": 62704
+   },
+   {
+    "ident": "voice-hero-ringmaster",
+    "local": "action/vo_ringmaster_ringmaster_spawn_01_02.mp3",
+    "bytes": 36203
+   },
+   {
+    "ident": "wheel",
+    "local": "action/ringmaster_wheel_of_wonder_2.mp3",
+    "bytes": 148893
+   }
+  ],
+  "source": "liquipedia.net commons (Valve audio); hero responses ringmaster"
  }
 }

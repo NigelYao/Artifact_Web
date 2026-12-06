@@ -2,7 +2,7 @@
 
 Artifact Threefold is an unofficial browser recreation of Valve's Artifact Classic. It includes complete single-player matches, an 18-stage campaign, deck building, and persistent two-player rooms that use short match codes.
 
-[Play the live demo](http://101.43.178.127/)
+[Play the live demo](http://124.222.153.191/artifact/)
 
 ![Artifact Threefold battle board](research/return-desktop.png)
 
