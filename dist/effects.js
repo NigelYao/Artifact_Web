@@ -8,7 +8,7 @@ const NM=c=>T(c.name,c.en||''),EN=c=>c.en||c.name;
 const G=Game.prototype;
 const previousTargets=G.targets;
 G.targets=function(k,p,source=null){
- if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];}
+ if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];}
  if(source){if(['tinker','cheating_death','monkey_king','techies'].includes(k))return [{kind:'unit',side:'any'}];if(k==='winter_wyvern')return [{kind:'position',cross:false}];if(k==='snapfire')return [];}
  if(!source){if(k==='shop_deed')return [];if(k==='gust')return [{kind:'unit',side:'enemy',hero:true}];if(['arm_the_rebellion','routed'].includes(k))return [];if(k==='astral_imprisonment')return [{kind:'unit',side:'any'}];}
  return previousTargets.call(this,k,p,source);
@@ -70,6 +70,25 @@ G.resolve=function(k,p,t,h){
  case 'reactive_tazer':{const ally=this.pick(allies());if(ally){this.buff(ally,{disarm:1},'round');this.emit('buff',T(this.card(ally.k).name+'被活性电击缴械',EN(this.card(ally.k))+' is disarmed by Reactive Tazer'),{unit:ally.uid,owner:p});}
   for(const e of this.shuffle(enemies()).slice(0,2)){this.buff(e,{disarm:1},'round');this.emit('buff',T(this.card(e.k).name+'被活性电击缴械',EN(this.card(e.k))+' is disarmed by Reactive Tazer'),{unit:e.uid,owner:p});}
   const m=ally&&this.mineOn(ally);if(m&&m.owner===p)this.detonate(m,'tazer');break;}
+ case 'escape_act':{if(this.flag(a,'boxed'))throw Error(T('该单位已经装箱','That unit is already boxed'));this.buff(a,{flipped:1,boxed:1},'round');a.target=null;this.emit('escape-act',T(this.card(a.k).name+'被装进奇迹魔箱',EN(this.card(a.k))+' is packed into the wonder box'),{unit:a.uid,owner:p,lane:l});break;}
+ case 'tame_the_beasts':{this.damage(a,1,false);(this.s.whips||=[]).push({uid:this.id(),owner:p,target:a.uid,lane:a.lane,castRound:this.s.round,expireRound:this.s.round+2});this.emit('whip',T('皮鞭标记了'+this.card(a.k).name,'The whip marks '+EN(this.card(a.k))),{owner:p,lane:l,unit:a.uid});break;}
+ case 'wheel_of_wonder':{
+  if(!a.hero)throw Error(T('奇观轮必须选择敌方英雄','The Wheel of Wonder must target an enemy hero'));
+  const foe=a.owner,heroes=this.all(foe,l).filter(v=>v.hero&&v.uid!==a.uid).sort((x,y)=>Math.abs(x.pos-a.pos)-Math.abs(y.pos-a.pos));
+  const taken=new Set([a.pos]);
+  for(const h of heroes){
+   let slot=null;for(const d of [1,-1,2,-2,3,-3,4,-4]){if(!taken.has(a.pos+d)){slot=a.pos+d;break;}}
+   if(slot===null)continue;
+   const occupant=this.all(foe,l).find(v=>v.pos===slot&&v.uid!==h.uid);
+   const from=h.pos;
+   if(occupant){occupant.pos=from;occupant.target=null;this.resetArrow(occupant);}
+   h.pos=slot;h.target=null;this.resetArrow(h);taken.add(slot);
+   this.emit('move',T(this.card(h.k).name+'被奇观轮吸引聚集',EN(this.card(h.k))+' is drawn to the Wheel of Wonder'),{unit:h.uid,from,to:l});
+  }
+  for(const v of this.neighbors(a,false,true))this.damage(v,1,true);
+  (this.s.wheels||=[]).push({uid:this.id(),owner:p,lane:l,target:a.uid,pos:a.pos,stage:'gather'});
+  this.emit('wheel',T('奇观轮滚滚而来','The Wheel of Wonder rolls in'),{owner:p,lane:l,pos:a.pos,stage:'gather'});
+  break;}
  case 'snapfire_cookie':{
   // Feed a cookie: chip the ally, hop it forward, stun what it now faces, mark it.
   this.damage(a,2,true);
@@ -305,7 +324,7 @@ G.activate=function(p,uid,k,t=[]){const backup=clone(this.s);try{
  case 'wingfall_hammer':{const n=Math.floor(this.stats(u).attack/2);this.neighbors(u,false,true).forEach(v=>this.buff(v,{regen:n},'round'));break;}
  default:throw Error(T('尚未实现的主动技能：','Active ability not implemented: ')+k);
  }
- const aspec=this.targets(k,p,u);t.forEach((v,i)=>{if(aspec[i]?.kind==='unit')this.mineTrigger(this.get(v),'spell',p)});
+ const aspec=this.targets(k,p,u);t.forEach((v,i)=>{if(aspec[i]?.kind==='unit'){this.knockRecovery(this.get(v),p);this.mineTrigger(this.get(v),'spell',p);}});
  if(imp)u.cooldown=ability.cooldown;else u.cooldowns[k]=k==='lion'?Math.max(1,ability.cooldown-(u.quicken||0)):ability.cooldown;
  this.s.passes=0;this.s.turn=1-p;this.sweep();return this.s;
  }catch(e){this.s=backup;throw e;}};

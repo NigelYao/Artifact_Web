@@ -146,6 +146,18 @@ const rules = [
   [/^(\S[^；：，、→]*?)被活性电击缴械$/, m => `${seg(m[1])} is disarmed by Reactive Tazer`],
   [/^该单位已埋设感应地雷$/, () => 'That unit already carries a Proximity Mine'],
   [/^找不到感应地雷$/, () => 'No such Proximity Mine'],
+  [/^(\S[^；：，、→]*?)被装进奇迹魔箱$/, m => `${seg(m[1])} is packed into the wonder box`],
+  [/^(\S[^；：，、→]*?)借助魔箱回复 (\d+) 点生命$/, m => `${seg(m[1])} heals ${m[2]} through the box`],
+  [/^皮鞭标记了(\S[^；：，、→]*?)$/, m => `The whip marks ${seg(m[1])}`],
+  [/^皮鞭抽打(\S[^；：，、→]*?)及其近邻$/, m => `The whip lashes ${seg(m[1])} and its neighbors`],
+  [/^(\S[^；：，、→]*?)被奇观轮吸引聚集$/, m => `${seg(m[1])} is drawn to the Wheel of Wonder`],
+  [/^奇观轮滚滚而来$/, () => 'The Wheel of Wonder rolls in'],
+  [/^奇观轮击退全场敌人$/, () => 'The Wheel of Wonder knocks back every enemy'],
+  [/^奇观轮爆炸$/, () => 'The Wheel of Wonder explodes'],
+  [/^(\S[^；：，、→]*?)从击退中恢复$/, m => `${seg(m[1])} recovers from the knockback`],
+  [/^(\S[^；：，、→]*?)拾取纪念品：(\S[^；：，、→]*?)$/, m => `${seg(m[1])} collects a souvenir: ${seg(m[2])}`],
+  [/^该单位已经装箱$/, () => 'That unit is already boxed'],
+  [/^奇观轮必须选择敌方英雄$/, () => 'The Wheel of Wonder must target an enemy hero'],
 ];
 function seg(s) {
   if (!s || typeof s !== 'string') return s;
@@ -206,6 +218,18 @@ const backRules = [
   [/^(\S[^;：，、→]*?) is disarmed by Reactive Tazer$/, m => `${segZh(m[1])}被活性电击缴械`],
   [/^That unit already carries a Proximity Mine$/, () => '该单位已埋设感应地雷'],
   [/^No such Proximity Mine$/, () => '找不到感应地雷'],
+  [/^(\S[^;：，、→]*?) is packed into the wonder box$/, m => `${segZh(m[1])}被装进奇迹魔箱`],
+  [/^(\S[^;：，、→]*?) heals (\d+) through the box$/, m => `${segZh(m[1])}借助魔箱回复 ${m[2]} 点生命`],
+  [/^The whip marks (\S[^;：，、→]*?)$/, m => `皮鞭标记了${segZh(m[1])}`],
+  [/^The whip lashes (\S[^;：，、→]*?) and its neighbors$/, m => `皮鞭抽打${segZh(m[1])}及其近邻`],
+  [/^(\S[^;：，、→]*?) is drawn to the Wheel of Wonder$/, m => `${segZh(m[1])}被奇观轮吸引聚集`],
+  [/^The Wheel of Wonder rolls in$/, () => '奇观轮滚滚而来'],
+  [/^The Wheel of Wonder knocks back every enemy$/, () => '奇观轮击退全场敌人'],
+  [/^The Wheel of Wonder explodes$/, () => '奇观轮爆炸'],
+  [/^(\S[^;：，、→]*?) recovers from the knockback$/, m => `${segZh(m[1])}从击退中恢复`],
+  [/^(\S[^;：，、→]*?) collects a souvenir: (\S[^;：，、→]*?)$/, m => `${segZh(m[1])}拾取纪念品：${segZh(m[2])}`],
+  [/^That unit is already boxed$/, () => '该单位已经装箱'],
+  [/^The Wheel of Wonder must target an enemy hero$/, () => '奇观轮必须选择敌方英雄'],
 ];
 function segZh(s) {
   if (!s || typeof s !== 'string') return s;

@@ -29,7 +29,7 @@ class Game {
  passive(u,name,data={}){this.emit('passive',NM(this.card(u.k))+' · '+SKILL(u.k,name),{unit:u.uid,card:u.k,owner:u.owner,skill:name,...data});}
  enabled(u){return u.alive&&!this.flag(u,'silence')&&!this.flag(u,'stun')&&!this.flag(u,'flipped');}
  selectable(u){return !!u?.alive&&!this.flag(u,'flipped');}
- canAttack(u){return this.selectable(u)&&!this.flag(u,'stun')&&!this.flag(u,'disarm');}
+ canAttack(u){return this.selectable(u)&&!this.flag(u,'stun')&&!this.flag(u,'disarm')&&!this.flag(u,'knocked');}
  attackable(u){return this.selectable(u)&&!this.flag(u,'shadowRealm');}
  canMove(u){return this.selectable(u)&&!this.flag(u,'root');}
  shield(u){return Math.max(0,this.value(u,'shield'));}
@@ -128,7 +128,8 @@ class Game {
  heal(u,n){if(!u?.alive)return;const before=u.damage;u.damage=Math.max(0,u.damage-n);if(before!==u.damage)this.emit('heal',T(this.card(u.k).name+'回复 '+(before-u.damage),EN(this.card(u.k))+' heals '+(before-u.damage)),{unit:u.uid,amount:before-u.damage});}
  healTower(p,l,n){const t=this.s.lanes[l].towers[p];t.hp=Math.min(t.max,t.hp+n);}
  damage(u,n,pierce=false,source=null){if(n<=0)return 0;if(!this.selectable(u))return 0;const st=this.stats(u);if(st.immune)return 0;const d=this.absorb(u,Math.max(0,n-(pierce?0:st.armor)));if(n<=0)return 0;u.damage+=d;if(d)this.emit('damage',T(this.card(u.k).name+'受到 '+d+' 点伤害',EN(this.card(u.k))+' takes '+d+' damage'),{unit:u.uid,amount:d,source});return d;}
- towerDamage(p,l,n,pierce=false){const t=this.s.lanes[l].towers[p];const d=Math.max(0,n-(pierce?0:this.towerArmor(p,l)));t.hp-=d;t.damageRound+=d;this.emit('tower',T(`${ZSIDE(p)}${ZLANE(l)}受到 ${d} 点伤害`,`${ESIDE(p)} takes ${d} damage in ${ELANE(l)}`),{owner:p,lane:l,amount:d});}
+ towerDamage(p,l,n,pierce=false){const t=this.s.lanes[l].towers[p];const d=Math.max(0,n-(pierce?0:this.towerArmor(p,l)));t.hp-=d;t.damageRound+=d;this.emit('tower',T(`${ZSIDE(p)}${ZLANE(l)}受到 ${d} 点伤害`,`${ESIDE(p)} takes ${d} damage in ${ELANE(l)}`),{owner:p,lane:l,amount:d});this.escapeHealing(p,l,d);}
+ escapeHealing(p,l,d){if(!d)return;for(const u of this.all(p,l)){if(!this.flag(u,'boxed'))continue;const n=Math.ceil(d/2);this.heal(u,n);this.emit('heal',T(this.card(u.k).name+'借助魔箱回复 '+n+' 点生命',EN(this.card(u.k))+' heals '+n+' through the box'),{unit:u.uid,amount:n,source:'escape_act'});}}
  checkWin(){if(this.s.winner!==null)return;const lost=[false,false];for(let p=0;p<2;p++){for(let l=0;l<3;l++){const t=this.s.lanes[l].towers[p];if(t.hp<=0){if(t.fallen){lost[p]=true;}else{t.fallen=true;t.hp=80;t.max=80;this.emit('destroy',T(`${ZSIDE(p)}${ZLANE(l)}防御塔倒塌，遗迹出现`,`${ESIDE(p)}'s ${ELANE(l)} tower falls — the Ancient is exposed`),{owner:p,lane:l});}}}if(this.s.lanes.filter(l=>l.towers[p].fallen).length>=2)lost[p]=true;}if(lost[0]||lost[1]){this.s.winner=lost[0]&&lost[1]?2:lost[0]?1:0;this.s.phase='ended';this.emit('victory',T(this.s.winner===2?'双方同时摧毁目标 · 平局':this.s.winner===0?'天辉胜利':'夜魇胜利',this.s.winner===2?'Both objectives destroyed at once · Draw':this.s.winner===0?'Radiant victory':'Dire victory'));}}
  sweep(){
   const priorTargets=new Map(this.all().map(u=>[u.uid,this.target(u)?.uid]));
@@ -143,6 +144,7 @@ class Game {
     if(u.k==='melee_creep')for(const v of this.all(p,l)){if(v.k==='ogre_corpse_tosser'&&this.enabled(v))this.towerDamage(1-p,l,2,true);for(const it of Object.values(v.items))if(it.k==='book_of_the_dead')it.charges=(it.charges||0)+1;}
     if(u.k==='vhoul_martyr')for(const v of this.all(p,l))this.buff(v,{attack:1,health:1});
     if(u.hero)for(let q=0;q<2;q++)if(this.hasImp(q,l,'the_omexe_arena'))this.draw(q,this.hasImp(q,l,'the_omexe_arena'));
+    if(u.hero)for(const v of this.all(1-p,l)){if(v.k==='ringmaster'&&this.enabled(v)){const pool=Object.values(this.cards).filter(c=>c.type==='Item'&&(c.gold||0)<=3&&!c.token);const pick=this.pick(pool);if(pick){this.s.players[1-p].hand.push({uid:this.id(),k:pick.key,lock:0});this.passive(v,'黑色嘉年华叫卖');this.emit('souvenir',T(this.card(v.k).name+'拾取纪念品：'+pick.name,EN(this.card(v.k))+' collects a souvenir: '+EN(pick)),{unit:v.uid,owner:1-p,card:pick.key});}}}
     if(u.k==='meepo')this.passive(u,'合则倒');if(u.k==='meepo')for(const v of this.all(p).filter(v=>v.k==='meepo'))this.buff(v,{condemned:1,ignoreShield:1},'death');
     u.mods=u.mods.filter(m=>m.until==='permanent');u.readyRound=this.s.round+(u.k==='rix'||this.equipment(u,'vesture_of_the_tyrant')?1:2);u.lane=-1;u.target=null;
     if(!u.hero||u.copy)this.s.players[p].discard.push(u.k);
@@ -150,6 +152,7 @@ class Game {
   }this.s.mines=(this.s.mines||[]).filter(m=>{const u=this.get(m.unit);return u&&u.alive;});for(const u of this.all())if(priorTargets.get(u.uid)!==this.target(u)?.uid&&(!u.target||!this.get(u.target)?.alive))this.resetArrow(u);this.checkWin();
  }
  condemn(u){if(this.selectable(u))this.buff(u,{condemned:1},'death');}
+ knockRecovery(u,p){if(!u)return;const kn=u.mods.find(m=>m.knocked&&m.wheelOwner===p);if(kn){u.mods=u.mods.filter(m=>m!==kn);this.emit('buff',T(this.card(u.k).name+'从击退中恢复',EN(this.card(u.k))+' recovers from the knockback'),{unit:u.uid});}}
  mineOn(u){return (this.s.mines||[]).find(m=>m.unit===u?.uid);}
  mineTrigger(u,cause,byOwner){const m=u&&this.mineOn(u);if(m&&m.owner!==byOwner)this.detonate(m,cause);return m;}
  detonate(m,cause='trigger'){const u=this.get(m.unit),l=u&&u.lane>=0?u.lane:m.lane,pos=u?u.pos:m.pos;this.s.mines=this.s.mines.filter(x=>x!==m);this.emit('mine',T('感应地雷引爆','Proximity Mine detonates'),{owner:m.owner,lane:l,pos,unit:m.unit,cause});for(const v of this.all(1-m.owner,l))if(Math.abs(v.pos-pos)<=1)this.damage(v,8,false,m.uid);}
@@ -181,7 +184,7 @@ class Game {
   if(this.s.phase!=='action')throw Error(T('只能在行动阶段结算战斗','Combat can only resolve during the action phase'));
   const l=this.s.lane;this.s.phase='combat';const f=this.combatForecast(l),active=[...this.all(null,l)];this.emit('combat',T(ZLANE(l)+'战斗结算',ELANE(l)+' combat resolves'),{attacks:f.attacks});
   for(const u of active){this.heal(u,f.units[u.uid].heal);const d=f.units[u.uid].damage;this.absorb(u,f.units[u.uid].shieldSpent);u.damage+=d;if(d)this.emit('damage',T(this.card(u.k).name+'受到 '+d+' 点战斗伤害',EN(this.card(u.k))+' takes '+d+' combat damage'),{unit:u.uid,amount:d});}
-  for(let p=0;p<2;p++){const t=this.s.lanes[l].towers[p];t.hp-=f.tower[p];t.damageRound+=f.tower[p];if(f.tower[p])this.emit('tower',T(`${ZSIDE(p)}防御建筑受到 ${f.tower[p]} 点战斗伤害`,`${ESIDE(p)}'s tower takes ${f.tower[p]} combat damage`),{owner:p,lane:l,amount:f.tower[p]});}
+  for(let p=0;p<2;p++){const t=this.s.lanes[l].towers[p];t.hp-=f.tower[p];t.damageRound+=f.tower[p];if(f.tower[p])this.emit('tower',T(`${ZSIDE(p)}防御建筑受到 ${f.tower[p]} 点战斗伤害`,`${ESIDE(p)}'s tower takes ${f.tower[p]} combat damage`),{owner:p,lane:l,amount:f.tower[p]});this.escapeHealing(p,l,f.tower[p]);}
   for(const attack of f.attacks){const u=this.get(attack.unit),st=this.stats(u),t=this.get(attack.target);if(t&&f.hitDamage[u.uid]>0)this.onBattleHit(u,t);if(!t)u.hitType='Tower';this.consumeShadow(u);this.countAttack(u,true);}
   for(const id of f.roots)this.buff(this.get(id),{root:1},'round');
   this.sweep();if(this.s.winner!==null)return;
@@ -204,6 +207,11 @@ class Game {
    for(const u of [...this.all(p)]){if(!this.enabled(u))continue;if(u.k==='prellex'){this.spawn('melee_creep',p,u.lane);this.passive(u,'信仰使者');}if(u.k==='venomancer'){this.spawn('plague_ward',p,u.lane);this.passive(u,'剧毒本性');}}
    for(let l=0;l<3;l++){for(let n=0;n<this.hasImp(p,l,'barracks');n++)this.spawn('melee_creep',p,l);this.s.lanes[l].mana[p]=this.maxMana(p,l);this.s.lanes[l].towers[p].damageRound=0;this.s.lanes[l].towers[p].regen=0;for(const i of this.imps(p,l))i.cooldown=Math.max(0,(i.cooldown||0)-1);}
   }
+  for(const w of [...(this.s.wheels||[])]){
+   if(w.stage==='gather'){w.stage='knockback';for(const e of this.all(1-w.owner,w.lane))this.buff(e,{knocked:1,wheelOwner:w.owner},'round');this.emit('wheel',T('奇观轮击退全场敌人','The Wheel of Wonder knocks back every enemy'),{owner:w.owner,lane:w.lane,stage:'knockback'});}
+   else if(w.stage==='knockback'){this.s.wheels=this.s.wheels.filter(x=>x!==w);const target=this.get(w.target),pos=target&&target.alive?target.pos:w.pos;this.emit('wheel',T('奇观轮爆炸','The Wheel of Wonder explodes'),{owner:w.owner,lane:w.lane,stage:'explode'});for(const e of this.all(1-w.owner,w.lane))if(Math.abs(e.pos-pos)<=1)this.damage(e,3,true,w.uid);}
+  }
+  this.s.whips=(this.s.whips||[]).filter(w=>this.get(w.target)?.alive&&this.s.round<=w.expireRound);
   this.s.phase='deploy';this.emit('round',T('第 '+this.s.round+' 回合 · 部署英雄','Round '+this.s.round+' · Deploy heroes'));
  }
  ready(p){return this.s.units.filter(u=>u.owner===p&&u.hero&&!u.copy&&!u.alive&&u.readyRound<=this.s.round);}
@@ -218,10 +226,10 @@ class Game {
    this.emit('card',T(`${ZSIDE(p)}打出 ${c.name}`,`${ESIDE(p)} plays ${EN(c)}`),{card:c.key,owner:p});
    if(c.type==='Creep'){this.spawn(c.key,p,t[0].lane,t[0].pos);}else if(c.type==='Improvement'){const l=t[0];this.imps(p,l).push({uid:this.id(),k:c.key,charges:['bitter_enemies','march_of_the_machines'].includes(c.key)?3:0,cooldown:0});this.draw(p,0);const n=this.hasImp(1-p,l,'watchtower');if(n)this.draw(1-p,n);if(c.key==='selemenes_favor')this.s.lanes[l].mana[p]+=2;if(c.key==='the_tyler_estate')for(let q=0;q<2;q++)this.s.lanes[l].mana[q]=Math.max(0,this.s.lanes[l].mana[q]-2);
    }else if(c.type==='Item'&&!['Consumable','Deed'].includes(c.itemType)){const u=this.get(t[0]);u.items[c.itemType||'Accessory']={k:c.key,charges:0,growth:0};u.mods=u.mods.filter(m=>!m.unprepared);if(c.key==='jasper_daggers')this.purge(u);}
-   else{this.resolve(c.key,p,t,h);const spec=this.targets(c.key,p);t.forEach((v,i)=>{if(spec[i]?.kind==='unit')this.mineTrigger(this.get(v),'spell',p);});pl.discard.push(c.key);}
+   else{this.resolve(c.key,p,t,h);const spec=this.targets(c.key,p);t.forEach((v,i)=>{if(spec[i]?.kind==='unit'){this.knockRecovery(this.get(v),p);this.mineTrigger(this.get(v),'spell',p);}});pl.discard.push(c.key);}
    if(h.sabotage)this.towerDamage(p,Math.floor(this.random()*3),6);this.afterCard(p,c,h.uid);this.sweep();if(this.s.pendingCombat){delete this.s.pendingCombat;if(this.s.winner===null)this.combat();return this.s;}if(this.s.winner===null&&this.s.phase==='action'){this.s.passes=0;this.s.turn=c.initiative?p:1-p;if(c.initiative)this.s.initiative=p;}return this.s;
   }catch(e){this.s=backup;throw e;}}
- purge(u){u.mods=u.mods.filter(m=>!m.root&&!m.stun&&!m.silence&&!m.disarm&&!m.poison&&!m.unprepared&&!(m.attack<0)&&!(m.armor<0));}
+ purge(u){u.mods=u.mods.filter(m=>!m.root&&!m.stun&&!m.silence&&!m.disarm&&!m.knocked&&!m.poison&&!m.unprepared&&!(m.attack<0)&&!(m.armor<0));}
  afterCard(p,c,handId){const l=this.s.lane;
  for(const u of this.all(p)){if(!this.enabled(u))continue;const local=u.lane===l;
   if(c.type==='Spell'&&u.k==='crystal_maiden'){u.arcaneUsed=u.arcaneUsed||{};const tag=this.s.round+':'+l;if(!u.arcaneUsed[tag]){u.arcaneUsed[tag]=true;this.passive(u,'奥术灵气');this.s.lanes[l].mana[p]=Math.min(this.maxMana(p,l),this.s.lanes[l].mana[p]+2);}}
@@ -234,7 +242,9 @@ class Game {
   for(const [color,tag,vals] of [['Black','coordinated',{attack:2}],['Green','soulSpring',{regen:4}],['Red','standards',{attack:1,armor:1}]])if(c.color===color&&this.value(u,tag))for(const v of this.neighbors(u,false,true))this.buff(v,Object.fromEntries(Object.entries(vals).map(([k,v])=>[k,v*this.value(u,tag)])),'round');
  }
  for(const i of this.imps(p,l)){if(i.k==='path_of_the_bold'&&c.color==='Red')this.buff(this.pick(this.all(p,l)),{attack:1});if(i.k==='path_of_the_cunning'&&c.color==='Black')this.buff(this.pick(this.all(p,l)),{siege:1});if(i.k==='path_of_the_dreamer'&&c.color==='Green')this.s.lanes[l].towers[p].regen+=3;if(i.k==='path_of_the_wise'&&c.color==='Blue')this.damage(this.pick(this.all(1-p,l)),1,true);}
- if(c.type==='Spell'){for(let n=0;n<this.hasImp(1-p,l,'nether_ward');n++)this.towerDamage(p,l,3);this.triggerJex(p,handId);}
+ if(c.type==='Spell'){for(let n=0;n<this.hasImp(1-p,l,'nether_ward');n++)this.towerDamage(p,l,3);this.triggerJex(p,handId);
+  for(const w of (this.s.whips||[]).filter(w=>w.owner===p&&this.s.round>w.castRound&&this.s.round<=w.expireRound)){const u=this.get(w.target);if(!u?.alive)continue;for(const v of this.neighbors(u,false,true))this.damage(v,1,false,w.uid);this.emit('whip',T('皮鞭抽打'+this.card(u.k).name+'及其近邻','The whip lashes '+EN(this.card(u.k))+' and its neighbors'),{owner:p,lane:u.lane,unit:u.uid});}
+ }
  }
 }
 // Target descriptors drive both validation and the mouse/touch target picker.

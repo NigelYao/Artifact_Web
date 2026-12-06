@@ -89,6 +89,24 @@ def expansion_cards():
         art=ART+'snapfire_mortimer_kisses.png',
         text=kisses,
         textEn='Mortimer spits lava: it can only target an adjacent lane, spitting twice, each time choosing a random target there and dealing 4 damage to it and its allied neighbors. If this lane has a unit with a Cookie marker, one random marked unit is tossed to a random position in that lane. Requires a ready red hero in this lane.')
+    barker = '被动 · 黑色嘉年华叫卖：本路有敌方英雄阵亡时，随机获得一张价值不超过3金币的物品卡入手牌。'
+    add('ringmaster', '百戏大王', 'Ringmaster', 'Hero', 'Blue', attack=2, health=7,
+        signature='wheel_of_wonder', aliases='马戏团长 环master ringmaster',
+        text=barker,
+        textEn='Passive · Dark Carnival Barker: when an enemy hero dies in this lane, add a random item card worth 3 gold or less to your hand.')
+    add('escape_act', '逃生技', 'Escape Act', 'Spell', 'Blue', mana=3,
+        art=ART+'ringmaster_escape_act.png',
+        text='将本路一名己方单位装进奇迹魔箱：该单位翻面至本回合结束，无法被选中、攻击、施法或移动。装箱期间，与其对位的敌人对建筑的伤害减半；每当敌方对该路我方建筑造成伤害，该单位回复该伤害一半（向上取整）的生命值。',
+        textEn='Pack an allied unit in this lane into the wonder box: it flips face down until end of round and cannot be targeted, attack, cast or move. While boxed, opposing attackers deal half damage to buildings; whenever the enemy damages your tower in that lane, the boxed unit heals for half that damage (rounded up).')
+    add('tame_the_beasts', '驯兽术', 'Tame the Beasts', 'Spell', 'Blue', mana=2,
+        art=ART+'ringmaster_tame_the_beasts.png',
+        text='对本路一个敌方单位造成1点伤害并施加皮鞭标记。接下来的两个回合中，你每施放一张法术牌，结算后对该单位及其左右相邻单位各造成1点伤害。',
+        textEn='Deal 1 damage to an enemy unit in this lane and mark it with the whip. For the next two rounds, whenever you cast a spell, deal 1 damage to that unit and its adjacent units after the spell resolves.')
+    add('wheel_of_wonder', '奇观轮', 'Wheel of Wonder', 'Spell', 'Blue', mana=6,
+        signatureOf='ringmaster',
+        art=ART+'ringmaster_wheel_of_wonder.png',
+        text='向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被你的卡牌或技能选中后提前恢复，回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。',
+        textEn='Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early if your card or ability targets it, or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.')
     return cards
 
 if __name__ == '__main__':

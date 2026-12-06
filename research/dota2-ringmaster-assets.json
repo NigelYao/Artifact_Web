@@ -1,0 +1,39 @@
+{
+  "retrieved": "2026-12-06",
+  "copyright": "Valve Corporation",
+  "heroPages": [
+    "https://www.dota2.com/hero/ringmaster?l=schinese"
+  ],
+  "assets": [
+    {
+      "file": "dist/assets/dota2/ringmaster.png",
+      "url": "https://cdn.cloudflare.steamstatic.com/apps/dota2/videos/dota_react/heroes/renders/ringmaster.png",
+      "sha256": "13887a6528628e415c7d0d7880f309b43bd107d76f50054125be2c75d5a261d1",
+      "bytes": 800761
+    },
+    {
+      "file": "dist/assets/dota2/ringmaster_escape_act.png",
+      "url": "https://liquipedia.net/commons/images/1/14/Ringmaster_Escape_Act_abilityicon_dota2_gameasset.png",
+      "sha256": "9ed200d0e935256d0e95e2d45b40a9869c98da0958fc1af905a60de60819b623",
+      "bytes": 30120
+    },
+    {
+      "file": "dist/assets/dota2/ringmaster_tame_the_beasts.png",
+      "url": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/abilities/ringmaster_tame_the_beasts.png",
+      "sha256": "ceafd71597073a7c4de4778ec2b488899cfd47b1df6cbf50c58e4f2a1110a015",
+      "bytes": 32954
+    },
+    {
+      "file": "dist/assets/dota2/ringmaster_wheel_of_wonder.png",
+      "url": "https://liquipedia.net/commons/images/f/fe/Ringmaster_Wheel_of_Wonder_abilityicon_dota2_gameasset.png",
+      "sha256": "1b03dfd23c917c7b5e36230e6dd1d5746add6785f0f81819d24381debf81bc87",
+      "bytes": 26880
+    },
+    {
+      "file": "dist/assets/dota2/ringmaster_dark_carnival_barker.png",
+      "url": "https://liquipedia.net/commons/images/d/d5/Ringmaster_Innate_abilityicon_dota2_wikiasset.png",
+      "sha256": "9f1a2bbb3eed5f99afea38cbd86601eb73ad984391f76ebcef17083f5c1f5786",
+      "bytes": 34959
+    }
+  ]
+}
