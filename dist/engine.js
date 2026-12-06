@@ -152,7 +152,7 @@ class Game {
   }this.s.mines=(this.s.mines||[]).filter(m=>{const u=this.get(m.unit);return u&&u.alive;});for(const u of this.all())if(priorTargets.get(u.uid)!==this.target(u)?.uid&&(!u.target||!this.get(u.target)?.alive))this.resetArrow(u);this.checkWin();
  }
  condemn(u){if(this.selectable(u))this.buff(u,{condemned:1},'death');}
- knockRecovery(u,p){if(!u)return;const kn=u.mods.find(m=>m.knocked&&m.wheelOwner===p);if(kn){u.mods=u.mods.filter(m=>m!==kn);this.emit('buff',T(this.card(u.k).name+'从击退中恢复',EN(this.card(u.k))+' recovers from the knockback'),{unit:u.uid});}}
+ knockRecovery(u,p){if(!u)return;if(u.owner!==p)return;const kn=u.mods.find(m=>m.knocked);if(kn){u.mods=u.mods.filter(m=>m!==kn);this.emit('buff',T(this.card(u.k).name+'从击退中恢复',EN(this.card(u.k))+' recovers from the knockback'),{unit:u.uid});}}
  mineOn(u){return (this.s.mines||[]).find(m=>m.unit===u?.uid);}
  mineTrigger(u,cause,byOwner){const m=u&&this.mineOn(u);if(m&&m.owner!==byOwner)this.detonate(m,cause);return m;}
  detonate(m,cause='trigger'){const u=this.get(m.unit),l=u&&u.lane>=0?u.lane:m.lane,pos=u?u.pos:m.pos;this.s.mines=this.s.mines.filter(x=>x!==m);this.emit('mine',T('感应地雷引爆','Proximity Mine detonates'),{owner:m.owner,lane:l,pos,unit:m.unit,cause});for(const v of this.all(1-m.owner,l))if(Math.abs(v.pos-pos)<=1)this.damage(v,8,false,m.uid);}
@@ -226,7 +226,8 @@ class Game {
    this.emit('card',T(`${ZSIDE(p)}打出 ${c.name}`,`${ESIDE(p)} plays ${EN(c)}`),{card:c.key,owner:p});
    if(c.type==='Creep'){this.spawn(c.key,p,t[0].lane,t[0].pos);}else if(c.type==='Improvement'){const l=t[0];this.imps(p,l).push({uid:this.id(),k:c.key,charges:['bitter_enemies','march_of_the_machines'].includes(c.key)?3:0,cooldown:0});this.draw(p,0);const n=this.hasImp(1-p,l,'watchtower');if(n)this.draw(1-p,n);if(c.key==='selemenes_favor')this.s.lanes[l].mana[p]+=2;if(c.key==='the_tyler_estate')for(let q=0;q<2;q++)this.s.lanes[l].mana[q]=Math.max(0,this.s.lanes[l].mana[q]-2);
    }else if(c.type==='Item'&&!['Consumable','Deed'].includes(c.itemType)){const u=this.get(t[0]);u.items[c.itemType||'Accessory']={k:c.key,charges:0,growth:0};u.mods=u.mods.filter(m=>!m.unprepared);if(c.key==='jasper_daggers')this.purge(u);}
-   else{this.resolve(c.key,p,t,h);const spec=this.targets(c.key,p);t.forEach((v,i)=>{if(spec[i]?.kind==='unit'){this.knockRecovery(this.get(v),p);this.mineTrigger(this.get(v),'spell',p);}});pl.discard.push(c.key);}
+   else{this.resolve(c.key,p,t,h);pl.discard.push(c.key);}
+   {const spec=this.targets(c.key,p);t.forEach((v,i)=>{if(spec[i]?.kind==='unit'){this.knockRecovery(this.get(v),p);this.mineTrigger(this.get(v),'spell',p);}});}
    if(h.sabotage)this.towerDamage(p,Math.floor(this.random()*3),6);this.afterCard(p,c,h.uid);this.sweep();if(this.s.pendingCombat){delete this.s.pendingCombat;if(this.s.winner===null)this.combat();return this.s;}if(this.s.winner===null&&this.s.phase==='action'){this.s.passes=0;this.s.turn=c.initiative?p:1-p;if(c.initiative)this.s.initiative=p;}return this.s;
   }catch(e){this.s=backup;throw e;}}
  purge(u){u.mods=u.mods.filter(m=>!m.root&&!m.stun&&!m.silence&&!m.disarm&&!m.knocked&&!m.poison&&!m.unprepared&&!(m.attack<0)&&!(m.armor<0));}

@@ -9324,8 +9324,8 @@
     "attack": 0,
     "armor": 0,
     "health": 0,
-    "text": "向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被你的卡牌或技能选中后提前恢复，回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。",
-    "textEn": "Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early if your card or ability targets it, or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.",
+    "text": "向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被其所属方的卡牌或技能选中后提前恢复（加血、装备、技能等均可），回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。",
+    "textEn": "Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early when its own side targets it with a card or ability (healing, equipment, skills all count), or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.",
     "rarity": "Rare",
     "itemType": null,
     "signature": null,
@@ -9338,6 +9338,6 @@
     "artist": "Valve Corporation",
     "expansion": "dota2",
     "nameRu": "Колесо чудес",
-    "textRu": "Запустите Колесо чудес во вражеского героя на этой линии: все вражеские герои собираются на позиции рядом с целью (меняясь местами с занимающими их юнитами), цель и соседние юниты получают 1 чистого урона. В начале следующего раунда все вражеские юниты на линии отбрасываются на раунд: они могут применять способности, но не атакуют, и восстанавливаются досрочно, если ваша карта или способность выбирает их целью, либо в конце раунда. Ещё через раунд колесо взрывается, нанося 3 чистого урона цели и соседним юнитам, и исчезает."
+    "textRu": "Запустите Колесо чудес во вражеского героя на этой линии: все вражеские герои собираются на позиции рядом с целью (меняясь местами с занимающими их юнитами), цель и соседние юниты получают 1 чистого урона. В начале следующего раунда все вражеские юниты на линии отбрасываются на раунд: они могут применять способности, но не атакуют, и восстанавливаются досрочно, если их собственная сторона выбирает их целью карты или способности (лечение, снаряжение и способности подходят), либо в конце раунда. Ещё через раунд колесо взрывается, нанося 3 чистого урона цели и соседним юнитам, и исчезает."
   }
 ]
