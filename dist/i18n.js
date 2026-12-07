@@ -8,8 +8,8 @@
    - Static markup uses data-en/data-ru for text and data-en-<attr>/data-ru-<attr>
      for attributes. Original Chinese content is retained for switching back.
    - Missing Russian content falls back to English, then the Chinese source.
-   - Saved artifact.lang overrides browser language detection. Unsupported browser
-     locales use English; non-browser game engines retain canonical Chinese. */
+   - Saved artifact.lang overrides the default. The public build defaults to English
+     for every visitor; non-browser game engines retain canonical Chinese. */
 (function (root) {
 'use strict';
 const KEY = 'artifact.lang';
@@ -24,11 +24,8 @@ const uiRu = root.ARTIFACT_RU_UI || (typeof require === 'function' ? (() => { tr
 function detectLanguage() {
   // No browser: preserve the engine's canonical Chinese event text.
   if (!root.navigator || (root.process?.versions?.node && !root.document)) return 'zh';
-  const preferences = [...(root.navigator.languages || []), root.navigator.language];
-  for (const locale of preferences) {
-    const base = String(locale || '').toLowerCase().split(/[-_]/)[0];
-    if (supported.includes(base)) return base;
-  }
+  // The public build defaults to English for every visitor; switching
+  // languages stores artifact.lang and wins over this default.
   return 'en';
 }
 let lang = detectLanguage();

@@ -70,3 +70,8 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid #edcb82;outli
 
 /* Keep expansion names readable alongside the existing wrapping filters. */
 .collection-filters #expansion-filter{width:200px;max-width:100%;flex-shrink:0}
+
+.studio-credit{color:#c9b380;font-size:13px}.studio-credit strong{color:#edd5a4;font-weight:600}.studio-credit a{color:#d8b45a;text-decoration:none}.studio-credit a:hover{text-decoration:underline}
+.studio-credit-block{color:#c9b380;border-left:3px solid #b7a171;padding-left:10px}.studio-credit-block a{color:#d8b45a}
+.boot-credit{display:block;margin-top:18px;color:#8a938b;font-size:12px;letter-spacing:.02em}.boot-credit strong{color:#c9b380}.boot-credit a{color:#b7a171;text-decoration:none}
+.boot-credit a:hover{text-decoration:underline}
