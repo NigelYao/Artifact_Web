@@ -11,7 +11,7 @@ function nextRound(g){g.s.phase='shop';g.startRound();}
 
 test('expansion decks are valid; signatures auto-include and rebuild data stays in sync',()=>{const g=arena();for(const d of [EXPANSION_DECK,MK_DECK])assert.deepEqual(g.validateDeck(d),[]);const h=new Game(cards);h.newGame(EXPANSION_DECK,ARTIFACT_DECKS[0],12);for(const k of ['pangolier_lucky_shot','dark_willow_bramble_maze'])assert.equal([...h.s.players[0].deck,...h.s.players[0].hand].filter(c=>c.k===k).length,3);const m=new Game(cards);m.newGame(MK_DECK,ARTIFACT_DECKS[0],12);assert.equal([...m.s.players[0].deck,...m.s.players[0].hand].filter(c=>c.k==='monkey_king_command').length,3);assert.equal(cards.filter(c=>c.expansion==='dota2').length,29);});
 
-test('home lobby defaults to the newest expansion hero deck',()=>{const app=fs.readFileSync(require.resolve('../dist/app.js'),'utf8');assert.match(app,/deckId:'snapfire',opponentId:'arcane'/);});
+test('home lobby defaults to the newest expansion hero deck',()=>{const app=fs.readFileSync(require.resolve('../dist/app.js'),'utf8');assert.match(app,/deckId:'bex-and-bogg',opponentId:'ringmaster'/);});
 
 test('Shield Crash grants shield only for real damage and absorbs across hits until round end',()=>{const g=arena(),u=spawn(g,'pangolier',0,1),hero=spawn(g,'dark_willow',1,0),creep=spawn(g,'melee_creep',1,1),armored=spawn(g,'axe',1,2);g.buff(armored,{armor:9});g.activate(0,u.uid,u.k);assert.equal(hero.damage,2);assert.equal(creep.damage,2);assert.equal(armored.damage,0);assert.equal(g.shield(u),3);assert.equal(g.damage(u,2,true),0);assert.equal(g.shield(u),1);assert.equal(g.damage(u,3,true),2);assert.equal(g.shield(u),0);g.buff(u,{shield:4},'round');nextRound(g);assert.equal(g.shield(u),0);});
 
