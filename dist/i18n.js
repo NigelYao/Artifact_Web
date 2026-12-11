@@ -207,6 +207,9 @@ const rules = [
   [/^邪异之握猛然收紧$/, () => 'The Eldritch Grasp violently pulls'],
   [/^邪异之握消散了$/, () => 'The Eldritch Grasp fades'],
   [/^神嚎之沌滚滚而来，吞噬一切$/, () => 'The Howling Mass rolls in, devouring everything'],
+  [/^从左端滚入$/, () => 'Rolls in from the left'],
+  [/^从右端滚入$/, () => 'Rolls in from the right'],
+  [/^点击兵线两端的箭头，选择吞噬魔球滚入方向$/, () => 'Click an arrow at either end of the lane — the mass rolls in from there'],
   [/^吞噬魔球吞灭了(.+?)，愈发疯狂$/, m => `The mass devours ${seg(m[1])}, growing madder`],
 
 ];

@@ -10,7 +10,7 @@ const RN=c=>c.nameRu||c.ru||c.en||c.name;
 const G=Game.prototype;
 const previousTargets=G.targets;
 G.targets=function(k,p,source=null){
- if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];if(k==='shriek_of_shuggoth')return [{kind:'unit',side:'enemy'}];if(k==='eldritch_grasp')return [{kind:'unit',side:'ally'}];if(k==='the_howling_mass')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='frog_toss'||k==='amphibian_rhapsody')return [];}
+ if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];if(k==='shriek_of_shuggoth')return [{kind:'unit',side:'enemy'}];if(k==='eldritch_grasp')return [{kind:'unit',side:'ally'}];if(k==='the_howling_mass')return [{kind:'direction'}];if(k==='frog_toss'||k==='amphibian_rhapsody')return [];}
  if(source){if(['tinker','cheating_death','monkey_king','techies'].includes(k))return [{kind:'unit',side:'any'}];if(k==='winter_wyvern')return [{kind:'position',cross:false}];if(k==='snapfire'||k==='largo')return [];}
  if(!source){if(k==='shop_deed')return [];if(k==='gust')return [{kind:'unit',side:'enemy',hero:true}];if(['arm_the_rebellion','routed'].includes(k))return [];if(k==='astral_imprisonment')return [{kind:'unit',side:'any'}];}
  return previousTargets.call(this,k,p,source);
@@ -104,8 +104,7 @@ G.resolve=function(k,p,t,h){
   break;}
  case 'the_howling_mass':{
   const max=Math.max(0,...units().map(v=>v.pos));
-  const pos=Math.max(0,Math.min(max+1,t[0].pos));
-  const leftToRight=(pos-(-1))<=((max+1)-pos);
+  const leftToRight=t[0].dir===1;
   const order=enemies().filter(v=>this.selectable(v)).sort((x,y)=>leftToRight?x.pos-y.pos:y.pos-x.pos);
   if(!order.length)throw Error(T('本路没有可吞噬的敌方单位','No enemy units in this lane to devour'));
   const ev=this.emit('howling-mass',T('神嚎之沌滚滚而来，吞噬一切','The Howling Mass rolls in, devouring everything'),{owner:p,lane:l,direction:leftToRight?1:-1,columns:max+1,hits:[],devoured:[]});
@@ -405,6 +404,7 @@ G.activate=function(p,uid,k,t=[]){const backup=clone(this.s);try{
 G.candidateTargets=function(k,p,source=null){const spec=this.targets(k,p,source),choices=[];for(const s of spec){let a=[];
  if(s.kind==='lane')a=[0,1,2].filter(l=>this.validLaneTarget(k,p,l,source));
  else if(s.kind==='position'){for(const l of s.cross?[0,1,2]:[this.s.lane])for(const pos of this.positionTargets(p,l,s,source))a.push({lane:l,pos});}
+ else if(s.kind==='direction')a=[{lane:this.s.lane,dir:1},{lane:this.s.lane,dir:-1}];
  else if(s.kind==='improvement'){for(let l=0;l<3;l++)if(s.cross||l===this.s.lane)for(let q=0;q<2;q++)if(!s.enemy||q!==p)a.push(...this.imps(q,l).map(i=>i.uid));}
  else a=this.all(null,s.cross?null:this.s.lane).filter(u=>this.selectable(u)&&(s.side!=='ally'||u.owner===p)&&(s.side!=='enemy'||u.owner!==p)&&(!s.hero||u.hero)&&(!s.creep||!u.hero)&&(!s.color||this.card(u.k).color===s.color)&&(!s.other||u.uid!==source?.uid)).map(u=>u.uid);
  if(!a.length)return [];choices.push(a);}

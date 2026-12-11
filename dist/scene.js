@@ -115,6 +115,34 @@ window.ArtifactExpansionFX=function(events,layer,game){
   if(e.type==='harmony'&&unit)pulse(unit,'harmony-ring');
   if(e.type==='harmony-echo'&&e.lane!==undefined)for(const u of game.all(null,e.lane)||[])pulse(document.querySelector(`[data-unit="${u.uid}"]`),'harmony-ring');
   if(e.type==='frog-energy'&&e.owner!==undefined){const frog=(game.s.units||[]).find(v=>v.k==='largo'&&v.owner===e.owner);if(frog)pulse(document.querySelector(`[data-unit="${frog.uid}"]`),'frog-ring');}
+  if(e.type==='howling-mass'&&e.lane!==undefined){
+   const laneEl=document.querySelector(`.lane[data-lane="${e.lane}"]`);
+   if(!laneEl||laneEl.closest('[inert]')||laneEl.inert)continue;
+   const rowEl=laneEl.querySelector('.unit-row.'+(e.owner?'ally':'enemy'));
+   if(!rowEl)continue;
+   const rr=rowEl.getBoundingClientRect(),duration=3000,dir=e.direction||1;
+   const startX=dir===1?rr.left-120:rr.right+120,endX=dir===1?rr.right+120:rr.left-120,y=rr.top+rr.height/2;
+   const ball=document.createElement('div');ball.className='howling-mass-ball';ball.style.backgroundImage='url(assets/dota2/bex_the_howling_mass.png)';
+   Object.assign(ball.style,{left:startX+'px',top:y+'px'});layer.appendChild(ball);
+   if(reduced){Object.assign(ball.style,{left:endX+'px',opacity:0});setTimeout(()=>ball.remove(),300);continue;}
+   const spin=dir*900;
+   ball.animate([{transform:'translate(-50%,-50%) rotate(0deg) scale(.55)',opacity:0},{transform:`translate(-50%,-50%) rotate(${spin*.04}deg) scale(1)`,opacity:1,offset:.05},{transform:`translate(calc(-50% + ${endX-startX}px),-50%) rotate(${spin}deg) scale(1)`,opacity:1,offset:.93},{transform:`translate(calc(-50% + ${endX-startX}px),-50%) rotate(${spin}deg) scale(.6)`,opacity:0}],{duration,easing:'linear',fill:'forwards'}).onfinish=()=>ball.remove();
+   for(const h of e.hits||[]){
+    const target=document.querySelector(`[data-unit="${h.unit}"]`);
+    if(!target)continue;
+    const tr=target.getBoundingClientRect(),hx=tr.left+tr.width/2;
+    const frac=Math.max(.04,Math.min(.93,(hx-startX)/(endX-startX))),at=frac*duration;
+    const eaten=(e.devoured||[]).includes(h.unit);
+    setTimeout(()=>{
+     if(!target.isConnected)return;
+     pulse(target,'howling-hit-ring');
+     ball.animate([{filter:'brightness(1)'},{filter:'brightness(1.9) saturate(1.5)'},{filter:'brightness(1)'}],{duration:380});
+     if(eaten)target.animate([{transform:'scale(1)',opacity:1,filter:'brightness(1.6)'},{transform:`scale(.15) translate(${dir*120}px,0)`,opacity:0,filter:'brightness(.4)'}],{duration:430,easing:'cubic-bezier(.5,0,.9,.4)',fill:'forwards'});
+     else target.animate([{transform:'translateX(0)',filter:'brightness(1)'},{transform:`translateX(${dir*9}px)`,filter:'brightness(2.1)'},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:300});
+    },at);
+   }
+   continue;
+  }
   if(e.type!=='rolling'||!unit||unit.closest('[inert]'))continue;
   const lane=unit.closest('.lane'),own=lane.querySelector(`.unit-row.${e.owner?'enemy':'ally'}`),enemy=lane.querySelector(`.unit-row.${e.owner?'ally':'enemy'}`),slots=[...own.querySelectorAll('.slot')];
   if(!slots.length)continue;const first=center(slots[0]),gap=slots[1]?center(slots[1]).x-first.x:slots[0].getBoundingClientRect().width+8;

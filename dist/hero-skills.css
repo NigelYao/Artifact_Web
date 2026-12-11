@@ -54,3 +54,18 @@
 .box-marker{top:2px}.knock-marker{top:26px}.whip-marker{top:50px}
 .box-marker img,.knock-marker img,.whip-marker img{width:22px;height:22px;border-radius:4px;border:1px solid #d8b45a;box-shadow:0 0 6px #000}
 .box-marker b,.knock-marker b,.whip-marker b{position:absolute;right:-4px;bottom:-4px;font-size:9px;background:#20242c;color:#ffd76a;border-radius:3px;padding:0 2px;border:1px solid #d8b45a}
+
+/* The Howling Mass: direction picker + rolling devourer */
+.direction-picker{position:absolute;inset:0;z-index:18;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:0 6px}
+.dir-choice{pointer-events:auto;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,rgba(24,10,32,.92),rgba(48,16,64,.88));border:2px solid #a06cd8;border-radius:14px;padding:9px 12px;color:#e8d5ff;cursor:pointer;font:inherit;box-shadow:0 0 22px rgba(160,108,216,.45),inset 0 0 14px rgba(120,60,180,.3);animation:dir-choice-breathe 1.6s ease-in-out infinite;transition:transform .15s,box-shadow .15s}
+.dir-choice:hover{transform:scale(1.09);box-shadow:0 0 34px rgba(190,130,255,.75),inset 0 0 18px rgba(150,80,220,.45);border-color:#d2a8ff}
+.dir-choice img{width:44px;height:44px;border-radius:50%;border:2px solid #c490f0;object-fit:cover;box-shadow:0 0 12px rgba(160,108,216,.8)}
+.dir-choice b{font-size:13px;letter-spacing:.4px;white-space:nowrap;text-shadow:0 1px 4px #000}
+.dir-chevrons{font-size:11px;letter-spacing:-2px;color:#c490f0;animation:dir-chevrons-flow 1s linear infinite}
+.dir-from-right .dir-chevrons{color:#c490f0}
+@keyframes dir-choice-breathe{0%,100%{box-shadow:0 0 22px rgba(160,108,216,.45),inset 0 0 14px rgba(120,60,180,.3)}50%{box-shadow:0 0 32px rgba(190,130,255,.65),inset 0 0 18px rgba(150,80,220,.45)}}
+@keyframes dir-chevrons-flow{0%{opacity:.4}50%{opacity:1}100%{opacity:.4}}
+.howling-mass-ball{position:fixed;width:92px;height:92px;border-radius:50%;background-position:center;background-size:cover;border:3px solid #8f5cc8;box-shadow:inset 0 0 24px #0d0518,inset 0 0 8px #4a2a6a,0 0 34px #7a3ec8,0 0 70px rgba(122,62,200,.5);z-index:37;pointer-events:none;transform:translate(-50%,-50%)}
+.howling-mass-ball::after{content:'';position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(122,62,200,.28) 0%,transparent 65%);z-index:-1}
+.expansion-ring.howling-hit-ring{border-color:#b478f0;box-shadow:0 0 18px #8f5cc8,inset 0 0 12px #8f5cc8}
+@media(prefers-reduced-motion:reduce){.dir-choice,.dir-chevrons{animation:none}.howling-mass-ball{display:none}}
