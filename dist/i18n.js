@@ -24,8 +24,15 @@ const uiRu = root.ARTIFACT_RU_UI || (typeof require === 'function' ? (() => { tr
 function detectLanguage() {
   // No browser: preserve the engine's canonical Chinese event text.
   if (!root.navigator || (root.process?.versions?.node && !root.document)) return 'zh';
-  // The public build defaults to English for every visitor; switching
-  // languages stores artifact.lang and wins over this default.
+  // English is the fallback default for every visitor. Browsers set to
+  // Chinese or Russian still auto-detect their language; a saved choice
+  // (artifact.lang) always wins over detection.
+  const nav = root.navigator;
+  const list = [...(nav.languages || []), nav.language].filter(Boolean).map(v => String(v).toLowerCase());
+  for (const code of list) {
+    if (code.startsWith('zh')) return 'zh';
+    if (code.startsWith('ru')) return 'ru';
+  }
   return 'en';
 }
 let lang = detectLanguage();
@@ -190,6 +197,18 @@ const rules = [
   [/^(\S[^；：，、→]*?)拾取纪念品：(\S[^；：，、→]*?)$/, m => `${seg(m[1])} collects a souvenir: ${seg(m[2])}`],
   [/^该单位已经装箱$/, () => 'That unit is already boxed'],
   [/^奇观轮必须选择敌方英雄$/, () => 'The Wheel of Wonder must target an enemy hero'],
+  [/^(.+?)累积 (\d+) 点疯狂$/, m => `${seg(m[1])} is at ${m[2]} Madness`],
+  [/^(.+?)发狂攻击友军！$/, m => `${seg(m[1])} goes Mad and attacks its own ally!`],
+  [/^(.+?)发狂自残！$/, m => `${seg(m[1])} goes Mad and bites itself!`],
+  [/^(.+?)发狂但无力伤人$/, m => `${seg(m[1])} goes Mad harmlessly`],
+  [/^波格·舒格斯发出尖啸$/, () => 'Bogg Shuggoth shrieks'],
+  [/^触须在(\S[^；：，、→]*?)周围蠕动$/, m => `Tentacles writhe around ${seg(m[1])}`],
+  [/^(.+?)被触须缠住$/, m => `${seg(m[1])} is grabbed by tentacles`],
+  [/^邪异之握猛然收紧$/, () => 'The Eldritch Grasp violently pulls'],
+  [/^邪异之握消散了$/, () => 'The Eldritch Grasp fades'],
+  [/^神嚎之沌滚滚而来，吞噬一切$/, () => 'The Howling Mass rolls in, devouring everything'],
+  [/^吞噬魔球吞灭了(.+?)，愈发疯狂$/, m => `The mass devours ${seg(m[1])}, growing madder`],
+
 ];
 function seg(s) {
   if (!s || typeof s !== 'string') return s;

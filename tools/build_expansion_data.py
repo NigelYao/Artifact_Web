@@ -122,6 +122,28 @@ def expansion_cards():
         art=ART+'ringmaster_wheel_of_wonder.png',
         text='向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被其所属方的卡牌或技能选中后提前恢复（加血、装备、技能等均可），回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。',
         textEn='Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early when its own side targets it with a card or ability (healing, equipment, skills all count), or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.')
+    madness = '被动 · 疯狂之渊：贝格至友对敌方英雄造成战斗伤害时施加1点疯狂；你的法术牌对本路敌方英雄造成伤害时也施加1点疯狂。英雄累积3点疯狂立即发狂：攻击最近的友方单位（无友军则自残一半攻击的伤害），随后疯狂清零且本回合免疫。每回合开始时所有疯狂值减少1点。'
+    add('bex_and_bogg', '贝格至友', 'Bex & Bogg', 'Hero', 'Black', attack=1, health=7,
+        signature='the_howling_mass', aliases='小贝 波格 舒格斯 挚友 至友 bex bogg',
+        text=madness,
+        textEn='Passive · Mouth of Madness: enemy heroes that take combat damage from Bex & Bogg, or damage from your spells in this lane, gain 1 Madness. A hero at 3 Madness immediately goes Mad — it attacks its nearest allied unit (or bites itself for half its attack if alone), then resets to 0 and becomes immune for the round. All Madness decays by 1 at the start of each round.')
+    add('shriek_of_shuggoth', '舒格斯尖啸', 'Shriek of Shuggoth', 'Spell', 'Black', mana=3,
+        art=ART+'bex_shriek_of_shuggoth.png', aliases='尖啸 舒格斯 shriek',
+        text='波格·舒格斯向锥形区域尖啸：对本路一个敌方单位造成2点透甲伤害，其相邻单位受到1点透甲伤害；受到伤害的英雄+1疯狂。',
+        textEn='Bogg Shuggoth screams in a cone: deal 2 piercing damage to an enemy unit in this lane and 1 piercing damage to its neighbors; heroes damaged this way gain 1 Madness.')
+    add('eldritch_grasp', '邪异之握', 'Eldritch Grasp', 'Spell', 'Black', mana=2,
+        art=ART+'bex_eldritch_grasp.png', aliases='触手 邪异 之握 grasp',
+        text='小贝在一名本路己方单位周围召唤触须：相邻的敌方单位被缠绕一回合，其中的英雄+1疯狂。下个回合开始时，仍与其相邻的敌方单位受到2点伤害，其中的英雄再+1疯狂。',
+        textEn='Bex manifests tentacles around an allied unit in this lane: adjacent enemy units are rooted for a round and enemy heroes among them gain 1 Madness. At the start of the next round, enemies still adjacent take 2 damage and their heroes gain 1 more Madness.')
+    add('cosmic_horror', '寰宇魔物', 'Cosmic Horror', 'Creep', 'Black', mana=2, attack=1, health=3,
+        art=ART+'bex_cosmic_horror.png', aliases='魔物 寰宇 horror',
+        text='寰宇魔物的攻击命中敌方英雄时，+1疯狂。',
+        textEn="The Cosmic Horror's attacks that hit an enemy hero apply 1 Madness.")
+    add('the_howling_mass', '神嚎之沌', 'The Howling Mass', 'Spell', 'Black', mana=6,
+        signatureOf='bex_and_bogg',
+        art=ART+'bex_the_howling_mass.png', aliases='大招 吞噬 滚球 鲸吞 howling mass',
+        text='选择本路一端滚入吞噬魔球，横穿整条兵路：沿途对每个敌方单位造成2点透甲伤害，命中的每位英雄+1疯狂。滚动期间每吞灭一个敌方小兵，后续英雄额外+1疯狂；每吞灭一个敌方英雄，后续英雄额外+2疯狂。',
+        textEn='Send the devouring mass rolling in from one end of this lane, crossing the whole lane: each enemy unit along the way takes 2 piercing damage and each hero hit gains 1 Madness. Every enemy creep devoured during the roll adds +1 Madness to later heroes; every enemy hero devoured adds +2.')
     from localize_cards import localize_cards
     return localize_cards(cards)
 

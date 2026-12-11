@@ -10,7 +10,7 @@ const RN=c=>c.nameRu||c.ru||c.en||c.name;
 const G=Game.prototype;
 const previousTargets=G.targets;
 G.targets=function(k,p,source=null){
- if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];if(k==='frog_toss'||k==='amphibian_rhapsody')return [];}
+ if(!source){if(k==='pangolier_lucky_shot')return [{kind:'unit',side:'enemy'}];if(k==='dark_willow_bramble_maze')return [];if(k==='monkey_king_command')return [];if(k==='tree_dance')return [{kind:'unit',side:'ally',hero:true},{kind:'position',cross:false,free:true}];if(k==='pangolier_gyroshell')return [{kind:'position',cross:false,free:true}];if(k==='dark_willow_terrorize')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='proximity_mines')return [{kind:'unit',side:'ally'}];if(k==='reactive_tazer')return [];if(k==='snapfire_cookie')return [{kind:'unit',side:'ally'}];if(k==='mortimer_kisses')return [{kind:'lane',adjacent:true}];if(k==='escape_act')return [{kind:'unit',side:'ally'}];if(k==='tame_the_beasts')return [{kind:'unit',side:'enemy'}];if(k==='wheel_of_wonder')return [{kind:'unit',side:'enemy',hero:true}];if(k==='shriek_of_shuggoth')return [{kind:'unit',side:'enemy'}];if(k==='eldritch_grasp')return [{kind:'unit',side:'ally'}];if(k==='the_howling_mass')return [{kind:'position',cross:false,free:true,occupied:true}];if(k==='frog_toss'||k==='amphibian_rhapsody')return [];}
  if(source){if(['tinker','cheating_death','monkey_king','techies'].includes(k))return [{kind:'unit',side:'any'}];if(k==='winter_wyvern')return [{kind:'position',cross:false}];if(k==='snapfire'||k==='largo')return [];}
  if(!source){if(k==='shop_deed')return [];if(k==='gust')return [{kind:'unit',side:'enemy',hero:true}];if(['arm_the_rebellion','routed'].includes(k))return [];if(k==='astral_imprisonment')return [{kind:'unit',side:'any'}];}
  return previousTargets.call(this,k,p,source);
@@ -90,6 +90,35 @@ G.resolve=function(k,p,t,h){
   for(const v of this.neighbors(a,false,true))this.damage(v,1,true);
   (this.s.wheels||=[]).push({uid:this.id(),owner:p,lane:l,target:a.uid,pos:a.pos,stage:'gather'});
   this.emit('wheel',T('奇观轮滚滚而来','The Wheel of Wonder rolls in'),{owner:p,lane:l,pos:a.pos,stage:'gather'});
+  break;}
+ case 'shriek_of_shuggoth':{
+  const victims=[a,...this.neighbors(a)];
+  for(const v of victims){const d=this.damage(v,v.uid===a.uid?2:1,true);if(d>0)this.applyMadness(v,1,'shriek_of_shuggoth');}
+  this.emit('shriek',T('波格·舒格斯发出尖啸','Bogg Shuggoth shrieks'),{owner:p,lane:l,pos:a.pos,affected:victims.map(v=>v.uid)});
+  break;}
+ case 'eldritch_grasp':{
+  const caught=enemies().filter(v=>Math.abs(v.pos-a.pos)<=1&&this.selectable(v));
+  for(const v of caught){this.buff(v,{root:1},'round');this.applyMadness(v,1,'eldritch_grasp');this.emit('buff',T(this.card(v.k).name+'被触须缠住',EN(this.card(v.k))+' is grabbed by tentacles'),{unit:v.uid,owner:p});}
+  (this.s.grasps||=[]).push({uid:this.id(),owner:p,center:a.uid,lane:l,resolveRound:this.s.round+1});
+  this.emit('grasp',T('触须在'+this.card(a.k).name+'周围蠕动','Tentacles writhe around '+EN(this.card(a.k))),{owner:p,lane:l,pos:a.pos,affected:caught.map(v=>v.uid)});
+  break;}
+ case 'the_howling_mass':{
+  const max=Math.max(0,...units().map(v=>v.pos));
+  const pos=Math.max(0,Math.min(max+1,t[0].pos));
+  const leftToRight=(pos-(-1))<=((max+1)-pos);
+  const order=enemies().filter(v=>this.selectable(v)).sort((x,y)=>leftToRight?x.pos-y.pos:y.pos-x.pos);
+  if(!order.length)throw Error(T('本路没有可吞噬的敌方单位','No enemy units in this lane to devour'));
+  const ev=this.emit('howling-mass',T('神嚎之沌滚滚而来，吞噬一切','The Howling Mass rolls in, devouring everything'),{owner:p,lane:l,direction:leftToRight?1:-1,columns:max+1,hits:[],devoured:[]});
+  let bonus=0;
+  for(const v of order){
+   if(!v.alive)continue;
+   const d=this.damage(v,2,true);
+   ev.hits.push({unit:v.uid,amount:d,pos:v.pos});
+   this.sweep();
+   if(v.hero&&v.alive&&d>0)this.applyMadness(v,1+bonus,'the_howling_mass');
+   if(!v.alive){bonus+=v.hero?2:1;ev.devoured.push(v.uid);this.emit('devour',T('吞噬魔球吞灭了'+this.card(v.k).name+'，愈发疯狂','The mass devours '+EN(this.card(v.k))+', growing madder'),{owner:p,lane:l,unit:v.uid,bonus});}
+   this.sweep();
+  }
   break;}
  case 'snapfire_cookie':{
   // Feed a cookie: chip the ally, hop it forward, stun what it now faces, mark it.

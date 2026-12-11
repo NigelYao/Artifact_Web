@@ -10,7 +10,7 @@ Artifact Threefold is an unofficial browser recreation of Valve's Artifact Class
 
 ## Features
 
-- 303 Classic cards and derived units, plus 17 custom Dota 2 expansion entries: 5 heroes, 10 spells, and 2 tokens (53 heroes total)
+- 303 Classic cards and derived units, plus 29 custom Dota 2 expansion entries: 8 heroes (Pangolier, Dark Willow, Monkey King, Techies, Snapfire, Largo, Ringmaster, and Bex & Bogg), 18 spells, and their creeps and tokens (56 heroes total)
 - Three independent lanes, towers, ancients, initiative, deployment, combat, and shopping
 - Five starter decks, custom deck building, deck validation, and JSON import/export
 - Local single-player matches with a computer opponent and browser-based saves

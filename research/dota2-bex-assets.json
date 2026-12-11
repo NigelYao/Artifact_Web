@@ -1,0 +1,31 @@
+{
+  "hero": "Bex & Bogg (贝格至友)",
+  "dota2_hero_page": "https://www.dota2.com/bex",
+  "downloaded": "2026-12-11",
+  "files": {
+    "bex_and_bogg.png": {
+      "source": "https://cdn.cloudflare.steamstatic.com/apps/dota2/videos/dota_react/heroes/renders/bex.png",
+      "bytes": 1200641
+    },
+    "bex_mouth_of_madness.png": {
+      "source": "https://liquipedia.net/commons/images/5/57/Bex_%26_Bogg_Mouth_of_Madness_abilityicon_dota2_gameasset.png",
+      "bytes": 31373
+    },
+    "bex_shriek_of_shuggoth.png": {
+      "source": "https://liquipedia.net/commons/images/4/41/Bex_%26_Bogg_Shriek_of_Shuggoth_abilityicon_dota2_gameasset.png",
+      "bytes": 30792
+    },
+    "bex_eldritch_grasp.png": {
+      "source": "https://liquipedia.net/commons/images/2/25/Bex_%26_Bogg_Eldritch_Grasp_abilityicon_dota2_gameasset.png",
+      "bytes": 30207
+    },
+    "bex_cosmic_horror.png": {
+      "source": "https://liquipedia.net/commons/images/0/0c/Bex_%26_Bogg_Cosmic_Horror_Unit_abilityicon_dota2_wikiasset.png",
+      "bytes": 29898
+    },
+    "bex_the_howling_mass.png": {
+      "source": "https://liquipedia.net/commons/images/1/15/Bex_%26_Bogg_The_Howling_Mass_abilityicon_dota2_gameasset.png",
+      "bytes": 37954
+    }
+  }
+}
