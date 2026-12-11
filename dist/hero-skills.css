@@ -50,7 +50,7 @@
 @keyframes expansion-flip{from{transform:rotateY(0deg)}to{transform:rotateY(180deg)}}
 @media(prefers-reduced-motion:reduce){.flipped-card{animation:none}.expansion-ring{animation-duration:.1s}.snapfire-projectile,.shredder-tracer{display:none}}
 
-.box-marker,.knock-marker,.whip-marker{position:absolute;left:2px;width:22px;height:22px;border-radius:4px;overflow:visible;pointer-events:auto;z-index:3}
+.box-marker,.knock-marker,.whip-marker{position:absolute;left:2px;width:22px;height:22px;border-radius:4px;overflow:visible;pointer-events:auto;z-index:6}
 .box-marker{top:2px}.knock-marker{top:26px}.whip-marker{top:50px}
 .box-marker img,.knock-marker img,.whip-marker img{width:22px;height:22px;border-radius:4px;border:1px solid #d8b45a;box-shadow:0 0 6px #000}
 .box-marker b,.knock-marker b,.whip-marker b{position:absolute;right:-4px;bottom:-4px;font-size:9px;background:#20242c;color:#ffd76a;border-radius:3px;padding:0 2px;border:1px solid #d8b45a}

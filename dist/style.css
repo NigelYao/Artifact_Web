@@ -75,7 +75,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid #edcb82;outli
 .studio-credit-block{color:#c9b380;border-left:3px solid #b7a171;padding-left:10px}.studio-credit-block a{color:#d8b45a}
 .boot-credit{display:block;margin-top:18px;color:#8a938b;font-size:12px;letter-spacing:.02em}.boot-credit strong{color:#c9b380}.boot-credit a{color:#b7a171;text-decoration:none}
 .boot-credit a:hover{text-decoration:underline}
-.madness-marker{position:absolute;top:-7px;left:-7px;z-index:3;display:flex;align-items:center;gap:1px;filter:drop-shadow(0 0 6px rgba(160,32,240,.85))}
+.madness-marker{position:absolute;top:-7px;left:-7px;z-index:6;display:flex;align-items:center;gap:1px;filter:drop-shadow(0 0 6px rgba(160,32,240,.85))}
 .madness-marker img{width:20px;height:20px;border-radius:50%;border:1px solid #a020f0;animation:madnessPulse 1.6s ease-in-out infinite}
 .madness-marker b{font-size:11px;font-weight:800;color:#e9b8ff;background:rgba(60,0,90,.9);border-radius:8px;padding:0 4px;margin-left:-4px;border:1px solid #a020f0}
 @keyframes madnessPulse{0%,100%{transform:scale(1);filter:saturate(1)}50%{transform:scale(1.12);filter:saturate(1.6)}}
