@@ -9352,8 +9352,8 @@
     "attack": 1,
     "armor": 0,
     "health": 7,
-    "text": "被动 · 疯狂之渊：贝格至友的攻击命中敌方英雄时施加1点疯狂（护甲无法阻挡心智）；你的法术牌对本路敌方英雄造成伤害时也施加1点疯狂。英雄累积3点疯狂立即发狂：攻击最近的友方单位（无友军则自残一半攻击的伤害），随后疯狂清零且本回合免疫。每回合开始时所有疯狂值减少1点。",
-    "textEn": "Passive · Mouth of Madness: Bex & Bogg's attacks that hit an enemy hero apply 1 Madness (armor cannot shield the mind); enemy heroes in this lane that take damage from your spells also gain 1 Madness. A hero at 3 Madness immediately goes Mad — it attacks its nearest allied unit (or bites itself for half its attack if alone), then resets to 0 and becomes immune for the round. All Madness decays by 1 at the start of each round.",
+    "text": "被动 · 疯狂之渊：贝格至友的攻击命中敌方英雄时施加1点疯狂（护甲无法阻挡心智）；你的法术牌对本路敌方英雄造成伤害时也施加1点疯狂。英雄累积3点疯狂立即发狂：对最近的友方单位造成一半攻击（向上取整）的伤害，无友军则改为自残，随后疯狂清零且本回合免疫。每回合开始时所有疯狂值减少1点。",
+    "textEn": "Passive · Mouth of Madness: Bex & Bogg's attacks that hit an enemy hero apply 1 Madness (armor cannot shield the mind); enemy heroes in this lane that take damage from your spells also gain 1 Madness. A hero at 3 Madness immediately goes Mad — it deals half its attack (rounded up) as damage to its nearest allied unit, or to itself if alone, then resets to 0 and becomes immune for the round. All Madness decays by 1 at the start of each round.",
     "rarity": "Rare",
     "itemType": null,
     "signature": "the_howling_mass",
@@ -9367,7 +9367,7 @@
     "expansion": "dota2",
     "aliases": "小贝 波格 舒格斯 挚友 至友 bex bogg",
     "nameRu": "Бекс и Богг",
-    "textRu": "Пассивно · Пасть безумия: атаки Бекс и Богг, попавшие по вражескому герою, добавляют 1 безумие (броня не защищает разум); вражеские герои на этой линии, получившие урон от ваших заклинаний, также получают 1 безумие. Герой с 3 безумия немедленно сходит с ума: атакует ближайшего союзного юнита (а если союзников нет — кусает себя на половину атаки), затем безумие обнуляется и герой получает иммунитет до конца раунда. В начале каждого раунда всё безумие уменьшается на 1."
+    "textRu": "Пассивно · Пасть безумия: атаки Бекс и Богг, попавшие по вражескому герою, добавляют 1 безумие (броня не защищает разум); вражеские герои на этой линии, получившие урон от ваших заклинаний, также получают 1 безумие. Герой с 3 безумия немедленно сходит с ума: наносит ближайшему союзному юниту урон, равный половине атаки (с округлением вверх), а если союзников нет — себе, затем безумие обнуляется и герой получает иммунитет до конца раунда. В начале каждого раунда всё безумие уменьшается на 1."
   },
   {
     "id": 90025,
