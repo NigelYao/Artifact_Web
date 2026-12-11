@@ -122,11 +122,11 @@ def expansion_cards():
         art=ART+'ringmaster_wheel_of_wonder.png',
         text='向本路一名敌方英雄掷出奇观轮：该路所有敌方英雄聚集到目标的相邻位置（被占据时与占据者交换位置），对目标及其相邻单位各造成1点透甲伤害。下个回合开始时，该路所有敌方单位被击退一回合：可以施法但不能攻击，被其所属方的卡牌或技能选中后提前恢复（加血、装备、技能等均可），回合结束自动恢复。再下个回合开始时，对目标及其相邻单位各造成3点透甲伤害，奇观轮爆炸消失。',
         textEn='Roll the Wheel of Wonder at an enemy hero in this lane: all enemy heroes here gather adjacent to it (swapping with occupants), taking 1 piercing damage with its neighbors. At the start of next round, every enemy unit in the lane is knocked back for a round: it may cast but cannot attack, recovering early when its own side targets it with a card or ability (healing, equipment, skills all count), or at round end. At the start of the round after, the wheel explodes for 3 piercing damage to the target and its neighbors, then vanishes.')
-    madness = '被动 · 疯狂之渊：贝格至友对敌方英雄造成战斗伤害时施加1点疯狂；你的法术牌对本路敌方英雄造成伤害时也施加1点疯狂。英雄累积3点疯狂立即发狂：攻击最近的友方单位（无友军则自残一半攻击的伤害），随后疯狂清零且本回合免疫。每回合开始时所有疯狂值减少1点。'
+    madness = '被动 · 疯狂之渊：贝格至友的攻击命中敌方英雄时施加1点疯狂（护甲无法阻挡心智）；你的法术牌对本路敌方英雄造成伤害时也施加1点疯狂。英雄累积3点疯狂立即发狂：攻击最近的友方单位（无友军则自残一半攻击的伤害），随后疯狂清零且本回合免疫。每回合开始时所有疯狂值减少1点。'
     add('bex_and_bogg', '贝格至友', 'Bex & Bogg', 'Hero', 'Black', attack=1, health=7,
         signature='the_howling_mass', aliases='小贝 波格 舒格斯 挚友 至友 bex bogg',
         text=madness,
-        textEn='Passive · Mouth of Madness: enemy heroes that take combat damage from Bex & Bogg, or damage from your spells in this lane, gain 1 Madness. A hero at 3 Madness immediately goes Mad — it attacks its nearest allied unit (or bites itself for half its attack if alone), then resets to 0 and becomes immune for the round. All Madness decays by 1 at the start of each round.')
+        textEn="Passive · Mouth of Madness: Bex & Bogg's attacks that hit an enemy hero apply 1 Madness (armor cannot shield the mind); enemy heroes in this lane that take damage from your spells also gain 1 Madness. A hero at 3 Madness immediately goes Mad — it attacks its nearest allied unit (or bites itself for half its attack if alone), then resets to 0 and becomes immune for the round. All Madness decays by 1 at the start of each round.")
     add('shriek_of_shuggoth', '舒格斯尖啸', 'Shriek of Shuggoth', 'Spell', 'Black', mana=3,
         art=ART+'bex_shriek_of_shuggoth.png', aliases='尖啸 舒格斯 shriek',
         text='波格·舒格斯向锥形区域尖啸：对本路一个敌方单位造成2点透甲伤害，其相邻单位受到1点透甲伤害；受到伤害的英雄+1疯狂。',
